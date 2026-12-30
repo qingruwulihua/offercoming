@@ -1,0 +1,2410 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>offercoming</title>
+<style>
+  :root {
+    --bg: #f3f7f6;
+    --sidebar: #fcfefd;
+    --surface: #ffffff;
+    --surface-hover: #f5f9f7;
+    --surface-inset: #f1f5f4;
+    --border: #dde7e3;
+    --border-strong: #cedcd6;
+    --text: #132e2a;
+    --text-2: #405b55;
+    --text-3: #637a74;
+    --accent: #0a7766;
+    --accent-hover: #075e51;
+    --accent-soft: #def3ec;
+    --accent-border: #b8e1d4;
+    --green: #15803d;
+    --green-bg: #ecfdf5;
+    --green-border: #86efac;
+    --red: #dc2626;
+    --red-hover: #b91c1c;
+    --red-bg: #fef2f2;
+    --red-border: #fecaca;
+    --shadow-card: 0 1px 2px rgba(12, 57, 47, 0.04);
+    --shadow-pop: 0 16px 48px rgba(12, 57, 47, 0.16), 0 2px 8px rgba(12, 57, 47, 0.06);
+    --shadow-toast: 0 8px 24px rgba(12, 57, 47, 0.18);
+    --radius-sm: 8px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+  }
+
+  * { box-sizing: border-box; }
+  ::selection { background: #b8e1d4; color: #123c36; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    font-size: 13px;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  input, textarea, select, pre, .selectable { user-select: text; }
+  button, input, select, textarea { font-family: inherit; font-size: inherit; }
+
+  button {
+    appearance:none;
+    -webkit-appearance:none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    background: transparent;
+    color: inherit;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.08s ease;
+  }
+  button:active:not(:disabled) { transform: scale(0.985); }
+  button:disabled { opacity: 0.42; cursor: default; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .ico {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 auto;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ico-sm { width: 13px; height: 13px; }
+
+  /* ── App Shell ── */
+  .shell {
+    display: grid;
+    grid-template-columns: 204px minmax(0, 1fr);
+    height: 100vh;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--sidebar);
+    border-right: 1px solid #dde7e3;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 14px 16px;
+    gap: 4px;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .sidebar > * { flex-shrink: 0; }
+  .brand-row { display: flex; align-items: center; gap: 10px; padding: 0 6px 20px; }
+  .logo-mark { width: 32px; height: 32px; flex: none; }
+  .brand-name { font-size: 18px; font-weight: 730; letter-spacing: -.65px; color: #123c36; }
+  .status-line {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--green);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #statusText { overflow: hidden; text-overflow: ellipsis; }
+  .status-line.live { color: var(--red); }
+  .s-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex: 0 0 auto;
+  }
+  .status-line.live .s-dot { animation: pulse 1.3s ease-in-out infinite; }
+
+  .cmd-trigger {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    height: 31px;
+    padding: 0 9px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    background: #f6faf8;
+    border: 1px solid #d6e2de;
+    color: var(--text-3);
+    font-size: 12px;
+  }
+  .cmd-trigger:hover { background: #fff; color: var(--text-2); border-color: var(--border-strong); }
+  .cmd-trigger kbd {
+    margin-left: auto;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--surface-inset);
+    border: 1px solid var(--border);
+    color: var(--text-3);
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 8px;
+    color: #425c56;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+  }
+  .nav-item:hover { background: rgba(12, 57, 47, 0.05); color: var(--text); }
+  .nav-item.active {
+    background: var(--accent-soft);
+    color: var(--accent-hover);
+    font-weight: 650;
+  }
+  .nav-item .ico, .side-btn .ico { width: 17px; height: 17px; }
+  .nav-item.active .ico { stroke-width: 2.1; }
+  .nav-badge {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .side-spacer { flex: 1; }
+  .side-section {
+    font-size: 11px;
+    font-weight: 550;
+    color: var(--text-3);
+    padding: 12px 12px 6px;
+  }
+  .side-grid { display: contents; }
+  .side-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 9px;
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .side-btn:hover { background: var(--surface-inset); color: var(--text); }
+  .side-end { padding-top: 10px; border-top: 1px solid var(--border); margin-top: 8px; }
+  #btnGuide { color: var(--accent); }
+  #btnGuide .ico-sm { margin-left:auto; }
+  #btnStealth { font-weight: 600; }
+  #btnStealth[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-hover); }
+  #btnStealth[data-status="failed"], #btnStealth[data-status="unsupported"] {
+    background: var(--red-bg); border-color: var(--red-border); color: var(--red-hover);
+  }
+  #stealthLabel { margin-left: auto; font-size: 11px; color: var(--text-3); }
+  #btnStealth[aria-pressed="true"] #stealthLabel { color: inherit; }
+  .guide-label { margin-left:auto; font-size: 11px; background:#fff1df; color:#8a4e15;
+    padding: 2px 7px; border-radius:6px; }
+
+
+  /* ── Right Main Workspace ── */
+  .main-wrap {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100vh;
+    background: var(--bg);
+  }
+
+  .page {
+    display: none;
+    flex: 1 1 auto;
+    flex-direction: column;
+    padding: 24px 26px 18px;
+    gap: 14px;
+    overflow-y: auto;
+    min-height: 0;
+  }
+  .page.active { display: flex; }
+  .page-head .btn-ghost { background: #fff; }
+  .page-head .btn-ghost:hover { background: var(--surface-hover); }
+  .page-head .select { max-width: 180px; text-overflow: ellipsis; }
+  .page-head { margin-bottom: 3px; }
+  .page-head .head-right { min-width: 0; flex-wrap: wrap; justify-content:end; }
+
+  .page-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+  }
+  .page-title {
+    margin: 0;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--text);
+  }
+  .page-sub {
+    color: var(--text-3);
+    font-size: 12px;
+    margin-left: 4px;
+  }
+  .head-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 650;
+    color: var(--text);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .divider { height: 1px; background: var(--border); width: 100%; }
+  .muted { color: var(--text-3); font-size: 12px; line-height: 1.5; }
+
+  /* Meeting Banner */
+  .meeting-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 11px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: #0b5246;
+    font-weight: 500;
+  }
+  .meeting-banner.show { display: flex; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 33px;
+    padding: 0 13px;
+    border-radius: 8px;
+    background: #fff;
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { background: var(--surface-hover); border-color: #a7bdb6; }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    height: 36px;
+    padding: 0 16px;
+  }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+  .btn-danger {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+    font-weight: 600;
+    height: 36px;
+    padding: 0 16px;
+  }
+  .btn-danger:hover:not(:disabled) { background: var(--red-hover); border-color: var(--red-hover); }
+
+  .btn-success {
+    background: var(--green-bg);
+    border-color: var(--green-border);
+    color: var(--green);
+    font-weight: 600;
+  }
+  .btn-success:hover:not(:disabled) { background: #dcfce7; }
+
+  .btn-ghost {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--text-2);
+    height: 31px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+  .btn-ghost:hover:not(:disabled) { background: #fff; color: var(--text); border-color: var(--border-strong); }
+  .btn-ghost.danger-armed { background: var(--red-bg); border-color: var(--red-border); color: var(--red); font-weight: 600; }
+
+  .btn kbd {
+    font-size: 10.5px;
+    font-weight: 500;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.22);
+    color: inherit;
+    font-family: "SF Mono", Menlo, monospace;
+  }
+  .btn:not(.btn-primary):not(.btn-danger) kbd {
+    background: var(--surface-inset);
+    border: 1px solid var(--border);
+    color: var(--text-3);
+  }
+
+  /* Inputs / Selects / Textarea */
+  .input, .select, .textarea {
+    background: #fff;
+    border: 1px solid #d6e2de;
+    border-radius: 8px;
+    padding: 7px 10px;
+    color: var(--text);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+  .input:focus, .select:focus, .textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(10, 119, 102, 0.12);
+  }
+  .select { height: 32px; padding: 0 26px 0 10px; }
+  .textarea { width: 100%; resize: none; line-height: 1.6; }
+  .textarea.mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px; }
+
+  /* Segmented Control */
+  .seg {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 9px;
+    background: #e5eeeb;
+    gap: 2px;
+    flex: 0 0 auto;
+    width: fit-content;
+  }
+  .seg-btn {
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 6.5px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+  .seg-btn:hover { color: var(--text); }
+  .seg-btn.active {
+    background: #fff;
+    color: var(--accent);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(12, 57, 47, 0.08);
+  }
+
+  /* Toggle Switch */
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--text-2);
+    font-size: 12.5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .toggle input {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 30px;
+    height: 17px;
+    border-radius: 999px;
+    background: #bfceca;
+    position: relative;
+    margin: 0;
+    cursor: pointer;
+    flex: 0 0 auto;
+  }
+  .toggle input:checked { background: var(--accent); }
+  .toggle:has(input:disabled) { opacity:.55; }
+  .toggle input:disabled { cursor:default; }
+  .toggle input::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(12, 57, 47, 0.2);
+  }
+  .toggle input:checked::after { transform: translateX(13px); }
+
+  /* Row helpers */
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .spacer { flex: 1; }
+  .grow { flex: 1 1 auto; min-height: 0; }
+
+  /* Speaker Transcript Feed */
+  .deck, .paper {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; box-shadow: var(--shadow-card); overflow: hidden;
+  }
+  .deck { flex-shrink: 0; }
+  .transport {
+    position: relative; isolation: isolate; min-height: 126px;
+    display: flex; align-items:center; justify-content:space-between;
+    gap: 16px; padding: 22px 26px; color: #fff;
+    background: linear-gradient(107deg, #0b3933 1%, #105646 57%, #103f38 100%);
+  }
+  .ribbons { position:absolute; width:72%; height:100%; left:12%; top:0; z-index:-1; pointer-events:none; opacity:.46; mask-image:linear-gradient(90deg,transparent,black 24%,black 55%,transparent 90%); }
+  .session-info { display:flex; gap:8px; color:#cbefe3; align-items:center; font-size:12px; font-weight:500; }
+  .session-info .s-dot { background:#a0dbc0; box-shadow:0 0 0 3px #a0dbc01a; margin-left:3px; }
+  .listening .session-info .s-dot { background:#ffb27d; animation: pulse 1.5s ease-in-out infinite; }
+  .clock { font-size: 35px; line-height:1.2; font-weight:550; font-variant-numeric:tabular-nums; letter-spacing:1px; margin-top:7px; }
+  .transport-buttons { display:flex; gap:10px; }
+  .transport-buttons .btn { height:42px; border-radius:11px; font-size:13.5px; font-weight:600; padding:0 15px; gap:8px; }
+  .transport-buttons .ico { width:17px; height:17px; }
+  #btnListen.btn-primary { background:#ffcf9f; color:#422e1e; border-color:#ffcf9f; }
+  #btnListen.btn-primary:hover { background:#ffdeb9; }
+  #btnListen.btn-primary kbd { background:#fffffc55; }
+  #btnListen.btn-danger { background:#ffa98e; color:#48231a; border-color:#ffa98e; }
+  #btnListen.btn-danger:hover { background:#ffbfa8; }
+  #btnListen.btn-danger kbd { background:#ffffff40; }
+  #btnListen.btn-primary .stop-icon, #btnListen.btn-danger .start-icon { display:none; }
+  #btnAnswerNow { background:#ffffff16; border-color:#ffffff55; color:white; }
+  #btnAnswerNow:hover { background:#ffffff2e; }
+  #btnAnswerNow kbd { background:#ffffff1a; border-color:transparent; color:#effff9; }
+  .preferences { display:flex; align-items:center; gap:clamp(18px,3vw,40px); padding:17px 24px; flex-wrap:wrap; }
+  .preferences .toggle:last-child { margin-left:auto; }
+  .paper { flex:1 0 248px; min-height:0; display:flex; flex-direction:column; }
+  .feed-head { display:flex; align-items:center; gap:12px; padding:13px 19px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+  .feed-head > .ico { color:var(--accent); width:19px; height:19px; stroke-width:2.3; }
+  .feed-head .btn { border:none; }
+  .text-action { display:inline-flex; align-items:center; gap:6px; font-weight:600; color:var(--accent); padding:6px 2px; }
+  .text-action:hover { color:var(--accent-hover); text-decoration:underline; }
+  .conversation { width:142px; height:auto; display:block; margin:0 auto 8px; }
+  .tr-empty[hidden], .transcript-feed[hidden] { display:none; }
+  .transcript-feed { flex:1; min-height:0; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:8px; }
+  .tr-empty { margin:auto; text-align:center; color:var(--text-3); line-height:1.65; padding:10px 16px; }
+  .tr-empty strong { display:block; color:var(--text); font-size:16px; margin-bottom:4px; }
+  #emptyHelp { display:flex; margin:8px auto 0; font-size:12px; }
+  .tr-row {
+    display: grid;
+    grid-template-columns: 55px 44px minmax(0,1fr);
+    gap: 8px;
+    align-items: start;
+    padding: 6px 8px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .tr-row:hover { background: var(--surface-hover); }
+  .tr-time {
+    font-size: 11px;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+    padding-top: 2px;
+  }
+  .tr-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 5px;
+    margin-top: 1px;
+  }
+  .tr-tag.them { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+  .tr-tag.you { background:#fff1df; color:#924f1b; border: 1px solid #f4dabd; }
+  .tr-text { color: var(--text); user-select: text; word-break: break-word; }
+
+  /* Talking Points Progress Pill */
+  .tp-pill {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface-inset);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .tp-pill.show { display: inline-flex; }
+
+  /* Knowledge Sub-pages */
+  .sub-pane { display: none; flex: 1 1 auto; min-height: 0; flex-direction: column; gap: 12px; }
+  .sub-pane.active { display: flex; }
+
+  /* Split History View */
+  .split-view {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: clamp(184px,22vw,260px) minmax(0,1fr);
+    gap: 14px;
+  }
+  .list-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow-y: auto;
+    padding: 6px;
+    box-shadow: var(--shadow-card);
+  }
+  .list-item {
+    width: 100%;
+    text-align: left;
+    padding: 9px 10px;
+    border-radius: 8px;
+    margin-bottom: 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .list-item:hover { background: var(--surface-hover); }
+  .list-item.active { background: var(--accent-soft); }
+  .list-item .li-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .list-item.active .li-title { color: #0b5246; }
+  .list-item .li-meta { font-size: 11.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+  .folder-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-hover);
+    margin-bottom: 6px;
+  }
+  .scope-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    flex: 0 0 auto;
+  }
+
+  /* Settings Form Grid */
+  .form-grid [hidden] { display: none !important; }
+  .field-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .field-row > :is(.input, .select) { flex: 1; min-width: 0; }
+  .model-field { display: grid; gap: 6px; min-width: 0; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 112px minmax(0,1fr);
+    gap: 10px 14px;
+    align-items: center;
+  }
+  .form-label { font-size: 12.5px; color: var(--text-2); font-weight: 500; }
+  .tool-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 4px 0;
+  }
+  .tool-row h4 { margin: 0 0 2px; font-size: 13.5px; font-weight: 600; }
+  .tool-row p { margin: 0; font-size: 12px; color: var(--text-3); }
+
+  /* Slider */
+  input[type="range"] {
+    accent-color: var(--accent);
+    width: 100%;
+  }
+
+  /* Bottom Bar */
+  .bottom-bar {
+    flex: 0 0 50px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 24px;
+    background: #f8fbfa;
+    border-top: 1px solid var(--border);
+  }
+  .bottom-bar .status-line { max-width: 34%; flex: 0 1 auto; }
+  .hk-strip {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11.5px;
+    color: var(--text-3);
+    overflow: hidden;
+    max-height: 21px;
+    flex-wrap: wrap;
+    white-space: nowrap;
+  }
+  .hk-item { display: inline-flex; align-items: center; gap: 4px; }
+  .hk-item kbd {
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 10.5px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #fff;
+    border: 1px solid var(--border);
+    color: var(--text-2);
+  }
+
+  /* First-run guide */
+  #guide {
+    width: min(654px,93vw); max-height:92vh; border:0; border-radius:22px;
+    padding:0; background:#fff; box-shadow:0 24px 90px #06251d38; color:var(--text);
+  }
+  #guide::backdrop { background:rgba(15,44,38,.32); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); }
+  .guide-layout { display:grid; grid-template-columns:196px minmax(0,1fr); min-height:382px; }
+  .guide-rail { position:relative; isolation:isolate; padding:28px 17px 120px; background:#e6f5ee; }
+  .guide-rail h2 { margin:0 10px 17px; font-size:16px; color:#144b3f; }
+  .guide-rail svg { position:absolute; bottom:0; left:0; width:100%; z-index:-1; }
+  .guide-step {
+    display:flex; align-items:center; gap:10px; width:100%; color:#44655e;
+    padding:10px; font-weight:500; border-radius:10px; margin-bottom:3px;
+  }
+  .guide-step:hover { background:#ffffff8c; }
+  .guide-step[aria-current] { color:#125849; background:#fff; font-weight:650; box-shadow:0 2px 6px #13372b09; }
+  .guide-step span { border:1px solid #accfc0; border-radius:50%; width:22px; height:22px; display:grid; place-items:center; font-size:12px; }
+  .guide-step[aria-current] span { color:white; background:var(--accent); border-color:var(--accent); }
+  .guide-body { padding:31px 31px 24px; display:flex; flex-direction:column; gap:12px; }
+  .guide-top, .guide-actions { display:flex; align-items:center; gap:9px; }
+  .guide-top { justify-content:space-between; color:var(--accent); font-size:12px; font-weight:600; }
+  .guide-top button { color:var(--text-3); padding:4px; }
+  .guide-top button:hover { color:var(--text); }
+  #guideHeading { font-size:23px; margin:3px 0 0; letter-spacing:-.5px; }
+  #guideCopy, #guideTip { color:var(--text-2); margin:0; font-size:14px; line-height:1.85; }
+  #guideTip { display:flex; align-items:baseline; gap:9px; padding:11px 14px; background:#f5f8f6; border-radius:10px; font-size:13px; }
+  #guideTip::before { content:''; width:7px; height:7px; border-radius:50%; flex:none; background:#e89454; }
+  .guide-actions { margin-top:auto; padding-top:12px; }
+  .guide-actions .btn { height:36px; }
+  #guideGo { margin-right:auto; }
+  #guideBack[hidden] { display:none; }
+  #guideBodyText { display:grid; gap:14px; }
+  .guide-target { outline:3px solid #e89454 !important; outline-offset:3px; }
+
+  /* Command Palette (⌘K) */
+  .cmd-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(12, 57, 47, 0.24);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 12vh;
+    z-index: 50;
+  }
+  .cmd-backdrop.open { display: flex; }
+  .cmd-box {
+    width: min(520px, 90vw);
+    background: #fff;
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    box-shadow: var(--shadow-pop);
+    overflow: hidden;
+  }
+  .cmd-input {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+    font-size: 14px;
+    outline: none;
+  }
+  .cmd-list { max-height: 300px; overflow-y: auto; padding: 6px; }
+  .cmd-opt {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .cmd-opt:hover, .cmd-opt.sel { background: var(--accent-soft); color: #0b5246; }
+  .cmd-opt span.group { font-size: 11px; color: var(--text-3); }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 62px;
+    transform: translate(-50%, 6px);
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(24, 26, 31, 0.94);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 500;
+    box-shadow: var(--shadow-toast);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+    z-index: 60;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width:1000px) {
+    .shell { grid-template-columns:182px minmax(0,1fr); }
+    .brand-name { font-size:16px; }
+    .brand-row { gap:7px; padding-inline:4px; }
+    .sidebar { padding-inline:10px; }
+    .side-btn { padding-inline:9px; gap:8px; }
+    .page { padding:18px; }
+    .form-grid { grid-template-columns:96px minmax(0,1fr); }
+    .transport { padding:18px 20px; }
+    .transport-buttons .btn { padding-inline:12px; }
+    .preferences { gap:17px; padding:15px 19px; }
+    .feed-head { padding-inline:15px; gap:8px; }
+    .toggle { font-size:12px; }
+  }
+  @media (max-width:920px) {
+    .transport-buttons kbd { display:none; }
+    .clock { font-size:29px; }
+    .seg-btn { padding-inline:8px; }
+    .head-right { gap:5px; }
+    .card { padding:14px; }
+    .preferences { gap:12px; padding-inline:14px; }
+    .page-head .select { max-width:145px; }
+    .hk-strip { display:none; }
+    .bottom-bar .status-line { max-width:70%; }
+  }
+  @media (max-height:690px) {
+    .sidebar { padding-block:12px; gap:2px; }
+    .nav-item { height:34px; }
+    .side-btn { height:31px; }
+    .brand-row { padding-bottom:9px; }
+    .side-section { padding-block:8px 4px; }
+    .page { padding-block:15px; gap:12px; }
+    .transport { min-height:97px; padding-block:14px; }
+    .clock { font-size:28px; }
+    .preferences { padding-block:13px; }
+    .conversation { width:100px; }
+    .feed-head { padding-block:9px; }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="brand-row">
+      <svg class="logo-mark" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="11" fill="#0a7766"/>
+        <path d="M8 16v5m5-10v14m5-18v22m5-16v10m5-6v3" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>
+        <circle cx="28" cy="10" r="2" fill="#ffc285"/>
+      </svg>
+      <div class="brand-meta">
+        <div class="brand-name">offercoming</div>
+      </div>
+    </div>
+
+    <button type="button" class="cmd-trigger" id="cmdBtn">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span>搜索命令</span>
+      <kbd>⌘K</kbd>
+    </button>
+
+    <div class="side-section">工作区</div>
+    <button type="button" class="nav-item active" data-page="interview">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+      <span>实时面试</span>
+    </button>
+    <button type="button" class="nav-item" data-page="exam">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
+      <span>笔试识题</span>
+      <span id="shotBadge" class="nav-badge" style="display:none">0</span>
+    </button>
+    <button type="button" class="nav-item" data-page="knowledge">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+      <span>资料与提词</span>
+    </button>
+    <button type="button" class="nav-item" data-page="history">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+      <span>历史与复盘</span>
+    </button>
+    <button type="button" class="nav-item" data-page="settings">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+      <span>设置</span>
+    </button>
+
+    <div class="side-section">快捷工具</div>
+    <div class="side-grid">
+      <button type="button" class="side-btn" id="btnOverlay">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <span>悬浮窗</span>
+      </button>
+      <button type="button" class="side-btn" id="btnTP">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span>提词卡</span>
+      </button>
+    </div>
+    <button type="button" class="side-btn full" id="btnRemote">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+      <span>手机遥控</span>
+    </button>
+    <button type="button" class="side-btn full" id="btnStealth" aria-pressed="false" disabled>
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+      <span>防共享</span><span id="stealthLabel">同步中</span>
+    </button>
+    <div class="side-spacer"></div>
+    <div class="side-end">
+      <button type="button" class="side-btn" id="btnGuide" disabled>
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></svg>
+        新手指引
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── Main Content ── -->
+  <div class="main-wrap">
+    <!-- Page 1: Interview -->
+    <section class="page active" data-page="interview">
+      <div class="page-head">
+        <h1 class="page-title">实时面试</h1>
+        <div class="head-right">
+          <select id="quickCompany" class="select" aria-label="切换面试公司"></select>
+          <button type="button" class="btn btn-ghost" id="btnBookmark">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+            <span>书签</span>
+          </button>
+          <button type="button" class="btn btn-ghost" id="btnExportNotes1"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出题目</button>
+        </div>
+      </div>
+
+      <div id="meetingBanner" class="meeting-banner">
+        <span id="meetingText"></span>
+        <button type="button" class="btn btn-primary" id="btnMeetingStart">一键开始监听</button>
+      </div>
+
+      <div class="deck" id="listenDeck">
+        <div class="transport">
+          <svg class="ribbons" viewBox="0 0 560 146" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="thread"><stop stop-color="#9ceaca" stop-opacity="0"/><stop offset=".44" stop-color="#8ee2bc"/><stop offset=".88" stop-color="#68caa9"/><stop offset="1" stop-color="#c2efd9" stop-opacity=".15"/></linearGradient></defs>
+            <g id="threadLines" stroke="url(#thread)" fill="none" stroke-width="1.1"></g>
+          </svg>
+          <div class="session">
+            <div class="session-info"><span class="s-dot"></span><span id="runState">尚未监听</span></div>
+            <div class="clock" id="elapsed" aria-label="本次监听时长">00:00:00</div>
+          </div>
+          <div class="transport-buttons">
+            <button type="button" class="btn btn-primary" id="btnListen">
+              <svg class="ico start-icon" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg>
+              <svg class="ico stop-icon" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" fill="currentColor" rx="3"/></svg>
+              <span id="listenLabel">开始监听</span><kbd id="hkListen"></kbd>
+            </button>
+            <button type="button" class="btn" id="btnAnswerNow">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M10 3q0 8-8 8 8 0 8 9 0-9 8-9-8 0-8-8ZM19 2v5m-2.5-2.5h5M19 16v5m-2.5-2.5h5"/></svg>
+              <span>立即回答</span><kbd id="hkAnswer"></kbd>
+            </button>
+          </div>
+        </div>
+        <div class="preferences">
+          <label class="toggle" title="分别识别系统声音和你的麦克风"><input type="checkbox" id="chkDual"><span>双通道</span></label>
+          <label class="toggle"><input type="checkbox" id="chkAuto"><span>自动回答</span></label>
+          <label class="toggle" title="自动回答只在识别到提问时触发"><input type="checkbox" id="chkQOnly"><span>仅提问触发</span></label>
+          <label class="toggle" title="开启后立即尝试监听麦克风。取消会切回系统声音，请先停止监听。"><input type="checkbox" id="chkPractice"><span>麦克风自测</span></label>
+        </div>
+      </div>
+
+      <div class="paper">
+        <div class="feed-head">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg>
+          <h2 class="card-title">对话转写</h2>
+          <span id="tpProgress" class="tp-pill"></span>
+          <span class="spacer"></span>
+          <label class="toggle"><input type="checkbox" id="chkMuteThem"><span>静音对方</span></label>
+          <label class="toggle"><input type="checkbox" id="chkMuteYou"><span>静音我方</span></label>
+          <button type="button" class="btn btn-ghost" id="btnClearTr" title="清空当前转写和回答上下文，保留历史记录">清空</button>
+        </div>
+        <div class="tr-empty" id="trEmpty">
+          <svg class="conversation" viewBox="0 0 168 112" fill="none" aria-hidden="true">
+            <ellipse cx="84" cy="95" rx="52" ry="5" fill="#e7f2ed"/>
+            <circle cx="84" cy="56" r="47" fill="#edf8f3"/>
+            <path d="M25 64h6m-3-3v6m99-48h10m-5-5v10" stroke="#88bca8" stroke-width="2.1" stroke-linecap="round"/>
+            <g transform="rotate(-7 67 46)">
+              <path d="M51 21h34q13 0 13 13v19q0 13-13 13H64L48 77V66q-11-1-11-13V34q0-13 14-13" fill="#fff" stroke="#87c0ae" stroke-width="2"/>
+              <path d="M51 41v6m7-12v18m7-22v24m7-19v15m7-10v6" stroke-linecap="round" stroke="#0a7766" stroke-width="3.8"/>
+            </g>
+            <g transform="rotate(7 102 65)">
+              <path d="M88 46h28q13 0 13 13v10q0 12-9 13v10l-14-10H88q-12 0-12-12V58q0-12 12-12Z" fill="#097b67"/>
+              <path d="M91 64h.1m11 0h.1m11 0h.1" stroke="#fff" stroke-width="5.4" stroke-linecap="round"/>
+            </g>
+            <path d="M111 13q1 11 11 12-10 1-11 12-1-11-11-12 10-1 11-12" fill="#ee9d54"/>
+          </svg>
+          <strong id="emptyTitle">等待第一句对话</strong>
+          <span id="emptyNote">点击「开始监听」，在这里查看分角色转写。</span>
+          <button type="button" class="text-action" id="emptyHelp">查看新手指引 <span aria-hidden="true">→</span></button>
+        </div>
+        <div id="transcriptFeed" class="transcript-feed" hidden></div>
+      </div>
+    </section>
+
+    <!-- Page 2: Exam -->
+    <section class="page" data-page="exam">
+      <div class="page-head">
+        <h1 class="page-title">笔试识题</h1>
+        <div class="head-right">
+          <button type="button" class="btn btn-ghost" id="btnExportNotes2">导出题目截图</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <h2 class="card-title" style="margin-bottom:8px">单题快速作答</h2>
+          <div class="row">
+            <button type="button" class="btn btn-primary" id="btnShot">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
+              <span>截图答题</span>
+              <kbd id="hkShot"></kbd>
+            </button>
+            <span class="muted">截图后立即发送给视觉模型，答案实时推送至悬浮窗或手机端。</span>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div>
+          <h2 class="card-title" style="margin-bottom:8px">跨屏长题（多张截图合并理解）</h2>
+          <div class="row">
+            <button type="button" class="btn" id="btnAddShot">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>追加截图</span>
+              <kbd id="hkAdd"></kbd>
+            </button>
+            <button type="button" class="btn btn-success" id="btnSubmitShots" disabled>提交暂存 (0)</button>
+            <button type="button" class="btn btn-ghost" id="btnClearShots" disabled>清空暂存</button>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div>
+          <h2 class="card-title" style="margin-bottom:8px">截图范围（即时生效）</h2>
+          <div class="seg" id="captureSeg">
+            <button type="button" class="seg-btn" data-val="window">当前活动窗口</button>
+            <button type="button" class="seg-btn" data-val="region">手动框选区域</button>
+            <button type="button" class="seg-btn" data-val="full">整个桌面</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">手机协同答题</h2>
+        <p class="muted" style="margin:0">点击左侧「手机扫码远程」后，电脑自动退至后台。在电脑按截屏快捷键或鼠标中键/侧键，题目缩略图与极简答案会实时推送到手机（支持代码块一键复制）。</p>
+      </div>
+    </section>
+
+    <!-- Page 3: Knowledge & Talking Points -->
+    <section class="page" data-page="knowledge">
+      <div class="page-head">
+        <h1 class="page-title">资料与提词</h1>
+        <div class="head-right">
+          <label class="toggle"><input type="checkbox" id="chkKnEnabled"><span>回答时启用资料库</span></label>
+        </div>
+      </div>
+
+      <div class="seg" id="knSeg">
+        <button type="button" class="seg-btn active" data-sub="company">公司资料</button>
+        <button type="button" class="seg-btn" data-sub="resume">个人简历</button>
+        <button type="button" class="seg-btn" data-sub="tp">语音提词卡</button>
+        <button type="button" class="seg-btn" data-sub="rag">本地文件夹索引</button>
+      </div>
+
+      <div class="sub-pane active" data-kn="company">
+        <div class="card grow">
+          <div class="row">
+            <select id="knCompany" class="select" style="min-width:190px"></select>
+            <button type="button" class="btn" id="btnNewCo">新建公司</button>
+            <button type="button" class="btn btn-ghost" id="btnDelCo">删除</button>
+            <span class="spacer"></span>
+            <button type="button" class="btn" id="btnOptCo">AI 整理</button>
+            <button type="button" class="btn btn-primary" style="height:33px" id="btnSaveCo">保存</button>
+          </div>
+          <textarea id="companyEdit" class="textarea grow" placeholder="粘贴目标公司的简介、岗位 JD 或面试笔记，点「AI 整理」自动生成结构化要点。"></textarea>
+        </div>
+      </div>
+
+      <div class="sub-pane" data-kn="resume">
+        <div class="card grow">
+          <div class="row">
+            <span class="muted">扫描 PDF 在本机识别。请核对草稿后保存，长文档建议挂载到文件夹。</span>
+            <span class="spacer"></span>
+            <button type="button" class="btn" id="btnImportKn">导入 PDF / DOCX / 文本</button>
+          </div>
+          <textarea id="knowledgeEdit" class="textarea grow" placeholder="填写教育背景、工作经历、核心项目难点与量化结果、技术栈…"></textarea>
+        </div>
+      </div>
+
+      <div class="sub-pane" data-kn="tp">
+        <div class="card grow">
+          <div class="row">
+            <span class="muted">每行一条要点，开启双通道监听后，你说到的要点会自动勾选并滚动。</span>
+            <span class="spacer"></span>
+            <button type="button" class="btn" id="btnOpenTP">打开悬浮提词卡</button>
+            <button type="button" class="btn btn-primary" style="height:33px" id="btnSaveTP">保存提词卡</button>
+          </div>
+          <textarea id="tpEdit" class="textarea grow"></textarea>
+        </div>
+      </div>
+
+      <div class="sub-pane" data-kn="rag">
+        <div class="card grow">
+          <div class="row">
+            <span class="form-label">检索深度</span>
+            <select id="ragDepth" class="select">
+              <option value="lean">Lean 精简（Top 2，最快）</option>
+              <option value="balanced">Balanced 均衡（Top 4，推荐）</option>
+              <option value="deep">Deep 深度（Top 8，最全）</option>
+            </select>
+            <span class="spacer"></span>
+            <button type="button" class="btn" id="btnReindex">重建索引</button>
+            <button type="button" class="btn btn-primary" style="height:33px" id="btnAddFolder">挂载文件夹</button>
+          </div>
+          <span class="muted">自动增量索引 Markdown / TXT / Word (.docx) / PDF / 代码。扫描页在本机 OCR，按页检索。</span>
+          <div id="folderList" class="grow" style="overflow-y:auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Page 4: History & Review -->
+    <section class="page" data-page="history">
+      <div class="page-head">
+        <h1 class="page-title">历史与复盘</h1>
+        <div class="head-right">
+          <button type="button" class="btn btn-ghost" id="btnHistRefresh">刷新</button>
+          <button type="button" class="btn btn-ghost" id="btnHistDel">删除选中</button>
+          <button type="button" class="btn btn-primary" style="height:33px" id="btnHistReview">生成复盘总结与待办</button>
+        </div>
+      </div>
+
+      <div class="split-view">
+        <div id="histList" class="list-card"></div>
+        <div style="display:flex;flex-direction:column;gap:12px;min-height:0">
+          <div class="card grow" style="min-height:0">
+            <h2 id="histTitle" class="card-title">选择左侧会话查看完整记录</h2>
+            <textarea id="histDetail" class="textarea grow mono" readonly placeholder="完整双通道转写、AI 问答、书签和复盘总结会显示在这里。"></textarea>
+          </div>
+          <div class="card" style="padding:13px 15px;gap:8px">
+            <h2 class="card-title">跨场溯源问答</h2>
+            <div class="row">
+              <input id="histQaInput" class="input" style="flex:1" placeholder="例如：过去几场面试里被问到过哪些缓存或并发问题？">
+              <button type="button" class="btn btn-primary" style="height:33px" id="btnHistQa">提问</button>
+            </div>
+            <textarea id="histQaOut" class="textarea mono" style="height:92px" readonly placeholder="检索全部历史记录与挂载本地文档，带引用溯源回答。"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Page 5: Settings -->
+    <section class="page" data-page="settings">
+      <div class="page-head">
+        <h1 class="page-title">设置</h1>
+        <div class="head-right">
+          <button type="button" class="btn btn-ghost" id="btnCallLog">调用日志</button>
+          <button type="button" class="btn btn-primary" style="height:33px" id="btnSetup">一键初始化</button>
+        </div>
+      </div>
+
+      <div class="seg" id="setSeg">
+        <button type="button" class="seg-btn active" data-sub="models">模型与语音</button>
+        <button type="button" class="seg-btn" data-sub="hotkeys">快捷键</button>
+        <button type="button" class="seg-btn" data-sub="appearance">隐私与外观</button>
+        <button type="button" class="seg-btn" data-sub="prompts">提示词</button>
+        <button type="button" class="seg-btn" data-sub="tools">诊断与扩展</button>
+      </div>
+
+      <div class="sub-pane active" data-set="models">
+        <div class="card">
+          <div class="row"><h2 class="card-title">文本模型（面试回答 / 复盘 / 跨场问答）</h2><span class="spacer"></span><button type="button" class="btn" id="btnTestText">测试连接</button></div>
+          <div class="form-grid">
+            <span class="form-label">接入方式</span><select id="textProvider" class="select"></select>
+            <span class="form-label">请求目标</span><span class="muted" style="overflow-wrap:anywhere" id="textTarget"></span>
+            <span class="form-label" data-non-cli>Base URL</span><div class="field-row" data-non-cli>
+              <input id="textBase" class="input" spellcheck="false" autocomplete="off">
+              <button type="button" class="btn" id="textBasePaste" aria-label="粘贴接口地址">粘贴</button></div>
+            <span class="form-label" data-api-key>API Key</span><div class="field-row" data-api-key>
+              <input id="textKey" type="password" autocomplete="off" class="input" spellcheck="false">
+              <button type="button" class="btn" id="textKeyPaste" aria-label="粘贴 API Key">粘贴</button>
+              <button type="button" class="btn btn-ghost" id="textKeyClear">清除</button></div>
+            <span class="form-label">模型名称</span>
+            <div class="model-field">
+              <div id="codexControls" class="field-row" hidden>
+                <select id="codexModel" class="select" aria-label="Codex 模型"></select>
+                <button type="button" class="btn" id="codexRefresh">刷新模型</button>
+              </div>
+              <input id="textModel" class="input" spellcheck="false" aria-label="模型 ID">
+              <span id="codexStatus" class="muted" role="status" hidden></span>
+            </div>
+            <span class="form-label" id="textThinkingLabel">思考深度</span>
+            <select id="textThinking" class="select" aria-label="文本模型思考深度">
+              <option value="off">关闭（最快）</option><option value="low">低（low）</option>
+              <option value="medium">中（medium）</option><option value="high">高（high）</option>
+            </select>
+            <span class="form-label" data-non-cli>温度</span><input data-non-cli id="textTemp" type="number" step="0.05" min="0" max="2" class="input" style="width:120px">
+          </div>
+        </div>
+        <div class="card">
+          <div class="row"><h2 class="card-title">视觉模型（笔试截图识题）</h2><span class="spacer"></span><button type="button" class="btn" id="btnTestVision">测试连接</button></div>
+          <div class="form-grid">
+            <span class="form-label">Base URL</span><div class="field-row">
+              <input id="visionBase" class="input" spellcheck="false" autocomplete="off">
+              <button type="button" class="btn" id="visionBasePaste" aria-label="粘贴接口地址">粘贴</button></div>
+            <span class="form-label">API Key</span><div class="field-row">
+              <input id="visionKey" type="password" autocomplete="off" class="input" spellcheck="false">
+              <button type="button" class="btn" id="visionKeyPaste" aria-label="粘贴 API Key">粘贴</button>
+              <button type="button" class="btn btn-ghost" id="visionKeyClear">清除</button></div>
+            <span class="form-label">模型名称</span><input id="visionModel" class="input">
+            <span class="form-label">思考深度</span>
+            <select id="visionThinking" class="select">
+              <option value="off">关闭（最快）</option><option value="low">低（low）</option>
+              <option value="medium">中（medium）</option><option value="high">高（high）</option>
+            </select>
+            <span class="form-label">温度</span><input id="visionTemp" type="number" step="0.05" min="0" max="2" class="input" style="width:120px">
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">语音转写引擎</h2>
+          <div class="form-grid">
+            <span class="form-label">本地流式模型</span><select id="streamModel" class="select"></select>
+            <span class="form-label">本地备用</span>
+            <label class="toggle"><input id="chkLocalAsr" type="checkbox"><span>流式不可用时使用本地 Whisper（需安装）</span></label>
+            <span class="form-label">云端备用</span>
+            <span class="muted">关闭本地备用并填写云端 Key 后，流式识别不可用时会向该云端接口上传音频。</span>
+            <span class="form-label">云端 Base URL</span><div class="field-row">
+              <input id="asrBase" class="input" spellcheck="false" autocomplete="off">
+              <button type="button" class="btn" id="asrBasePaste" aria-label="粘贴接口地址">粘贴</button></div>
+            <span class="form-label">云端 API Key</span><div class="field-row">
+              <input id="asrKey" type="password" autocomplete="off" class="input" spellcheck="false">
+              <button type="button" class="btn" id="asrKeyPaste" aria-label="粘贴 API Key">粘贴</button>
+              <button type="button" class="btn btn-ghost" id="asrKeyClear">清除</button></div>
+            <span class="form-label">云端模型</span><input id="asrModel" class="input">
+            <span class="form-label">识别语言</span><input id="asrLang" class="input" style="width:120px">
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-pane" data-set="hotkeys">
+        <div class="card">
+          <div class="row">
+            <h2 class="card-title">全局快捷键</h2>
+            <span class="spacer"></span>
+            <button type="button" class="btn btn-ghost" id="btnOpenInputPerm">输入监控权限</button>
+            <button type="button" class="btn btn-ghost" id="btnResetHK">恢复默认</button>
+          </div>
+          <div class="form-grid" id="hkForm"></div>
+          <p class="muted" style="margin:0">支持键盘组合（如 <code>ctrl+alt+s</code>、<code>cmd+shift+s</code>、<code>f8</code>）以及鼠标中键/侧键（<code>mouse_middle</code>、<code>mouse_button_4</code>）。</p>
+        </div>
+      </div>
+
+      <div class="sub-pane" data-set="appearance">
+        <div class="card">
+          <h2 class="card-title">防共享与悬浮窗外观</h2>
+          <div class="form-grid">
+            <span class="form-label">屏幕共享</span>
+            <div class="model-field">
+              <label class="toggle"><input type="checkbox" id="chkStealth" aria-describedby="captureStatus" disabled><span>防共享（保留本机显示和操作）</span></label>
+              <span class="muted" id="captureStatus" role="status"></span>
+            </div>
+            <span class="form-label">本机显示</span>
+            <div class="model-field">
+              <button type="button" class="btn" id="btnShareHideSettings" style="justify-self:start">收起本机窗口</button>
+              <span class="muted">仅收起本机窗口，不改变防共享设置。监听和手机连接继续运行。可从菜单栏恢复控制台。</span>
+            </div>
+            <span class="form-label">隐藏 Dock</span>
+            <label class="toggle"><input type="checkbox" id="chkHideDock"><span>收起期间同时隐藏 Dock 图标</span></label>
+            <span class="form-label">悬浮窗不透明度</span>
+            <div class="row" style="flex-wrap:nowrap"><input id="rngOpacity" type="range" min="50" max="100"><span id="lblOpacity" style="min-width:42px;font-variant-numeric:tabular-nums">94%</span></div>
+            <span class="form-label">悬浮窗字号</span>
+            <input id="numFont" type="number" min="10" max="28" class="input" style="width:110px">
+            <span class="form-label">系统权限</span>
+            <div><button type="button" class="btn" id="btnScreenPerm">打开 macOS 屏幕录制设置</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">音频与自动回答参数</h2>
+          <div class="form-grid">
+            <span class="form-label">主声音来源</span>
+            <select id="audioSource" class="select" style="width:220px">
+              <option value="loopback">系统声音（回环）</option>
+              <option value="microphone">麦克风（自测练习）</option>
+            </select>
+            <span class="form-label">会议自动检测</span>
+            <label class="toggle"><input type="checkbox" id="chkAutoMeet"><span>自动识别腾讯会议 / 飞书 / Zoom 启动</span></label>
+            <span class="form-label">分段秒数</span><input id="numChunk" type="number" step="0.5" min="1" max="15" class="input" style="width:110px">
+            <span class="form-label">静音阈值</span><input id="numRms" type="number" step="0.001" min="0" max="0.1" class="input" style="width:110px">
+            <span class="form-label">回答防抖(秒)</span><input id="numDebounce" type="number" step="0.1" min="0.3" max="10" class="input" style="width:110px">
+            <span class="form-label">最少新增字数</span><input id="numMinChars" type="number" min="2" max="200" class="input" style="width:110px">
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-pane" data-set="prompts">
+        <div class="card grow">
+          <div class="row"><h2 class="card-title">自定义系统提示词</h2><span class="spacer"></span><button type="button" class="btn btn-ghost" id="btnResetPrompts">恢复默认</button></div>
+          <span class="form-label">面试实时回答提示词</span>
+          <textarea id="promptInterview" class="textarea grow" style="min-height:150px"></textarea>
+          <span class="form-label">笔试截图识题提示词</span>
+          <textarea id="promptExam" class="textarea grow" style="min-height:120px"></textarea>
+        </div>
+      </div>
+
+      <div class="sub-pane" data-set="tools">
+        <div class="card">
+          <div class="tool-row">
+            <div><h4>系统与权限环境检测</h4><p>检查系统权限、语音模型及接口配置。请在模型页单独测试连接。</p></div>
+            <button type="button" class="btn" id="btnEnvCheck">运行检测</button>
+          </div>
+          <div class="divider"></div>
+          <div class="tool-row">
+            <div><h4>智能音频源探测</h4><p>检查回环可用条件并采样输入设备音量，不验证实际会议声音。</p></div>
+            <button type="button" class="btn" id="btnProbeAudio">探测音频源</button>
+          </div>
+          <div class="divider"></div>
+          <div class="tool-row">
+            <div><h4>MCP 本地扩展工具</h4><p>按面试、复盘分别授权只读工具。未绑定的服务不会自动运行。</p></div>
+            <button type="button" class="btn" id="btnMCP">管理 MCP 服务</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Bottom Status & Save Bar ── -->
+    <footer class="bottom-bar">
+<div id="statusLine" class="status-line" role="status"><span class="s-dot"></span><span id="statusText">待命</span></div>
+      <div class="hk-strip" id="hkStrip"></div>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-primary" style="height:32px;padding:0 16px" id="btnSaveAll">保存全部设置</button>
+    </footer>
+  </div>
+</div>
+
+<dialog id="guide" aria-labelledby="guideHeading">
+  <div class="guide-layout">
+    <nav class="guide-rail" aria-label="新手指引步骤">
+      <h2>新手指引</h2>
+      <button type="button" class="guide-step" id="step0"><span>1</span>语音转写</button>
+      <button type="button" class="guide-step" id="step1"><span>2</span>回答模型</button>
+      <button type="button" class="guide-step" id="step2"><span>3</span>第一次练习</button>
+      <button type="button" class="guide-step" id="step3"><span>4</span>回顾与复盘</button>
+      <svg viewBox="0 0 200 128" aria-hidden="true">
+        <circle cx="134" cy="43" r="25" fill="#ffc585"/>
+        <path d="M0 47Q30 23 65 52t64 6Q165 31 200 50v78H0" fill="#a6d7c6"/>
+        <path d="M0 90Q49 42 99 73T200 67V128H0" fill="#5ba990"/>
+        <path d="M0 71Q29 47 84 91T200 84V128H0" fill="#127865"/>
+        <path d="M0 117Q37 126 83 104T200 92V128H0" fill="#105146"/>
+        <path d="M39 22q6-2 9 4 2-7 9-7M71 10q4-1 6 3 2-4 5-4" fill="none" stroke="#246856" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </nav>
+    <div class="guide-body">
+      <div class="guide-top"><span id="guideProgress"></span><button type="button" id="guideSkip">跳过指引</button></div>
+      <div id="guideBodyText" aria-live="polite">
+        <h2 id="guideHeading"></h2><p id="guideCopy"></p><p id="guideTip"></p>
+      </div>
+      <div class="guide-actions">
+        <button class="text-action" id="guideGo" type="button"></button>
+        <button class="btn" id="guideBack" type="button">上一步</button>
+        <button class="btn btn-primary" id="guideNext" type="button" autofocus>下一步</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- Command Palette (⌘K) -->
+<div id="cmdBackdrop" class="cmd-backdrop">
+  <div class="cmd-box">
+    <input id="cmdInput" class="cmd-input" placeholder="输入命令或页面名…（例如：笔试、共享、日志、复盘）">
+    <div id="cmdList" class="cmd-list"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const TOKEN = new URLSearchParams(location.search).get('t') || '';
+  let state = null;
+  let selectedSessionId = null;
+  let reviewingSessions = [];
+  function updateReviewButton() {
+    $('btnHistReview').textContent = reviewingSessions.includes(selectedSessionId) ? '取消本次复盘' : '生成复盘总结与待办';
+  }
+  let toastTimer = null;
+  let clearArmed = false;
+  let clearTimer = null;
+  let transcriptRevision = -1;
+  let historyRevision = -1;
+  let historyRequest = 0;
+  let detailRequest = 0;
+  let refreshing = false;
+  let companyBusy = false;
+  const drafts = new Map();
+  let cmdIndex = 0;
+  let cmdFiltered = [];
+
+  const $ = (id) => document.getElementById(id);
+
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  async function api(path, body = null) {
+    const sep = path.includes('?') ? '&' : '?';
+    const opts = body !== null
+      ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+      : { cache: 'no-store' };
+    const res = await fetch(path + sep + 't=' + encodeURIComponent(TOKEN), opts);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+
+  async function action(name, payload = {}) {
+    try {
+      const r = await api('/api/action', { action: name, ...payload });
+      if (r && r.message) toast(r.message);
+      if (!r?.ok) return null;
+      refresh();
+      return r;
+    } catch (e) {
+      toast('操作失败：' + e.message);
+    }
+  }
+
+  /* ── Navigation ── */
+  function switchPage(name) {
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.page === name));
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.dataset.page === name));
+    if (name === 'history' && hydrated) refreshHistory();
+  }
+  document.querySelectorAll('.nav-item').forEach(b => b.addEventListener('click', () => switchPage(b.dataset.page)));
+
+  function setupSeg(segId, attr) {
+    const seg = $(segId);
+    seg.querySelectorAll('.seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        seg.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+        const val = btn.dataset.sub;
+        document.querySelectorAll(`[${attr}]`).forEach(p => p.classList.toggle('active', p.getAttribute(attr) === val));
+      });
+    });
+  }
+  setupSeg('knSeg', 'data-kn');
+  setupSeg('setSeg', 'data-set');
+
+  const guidePages = [
+    {
+      title:'先准备好语音转写',
+      copy:'在「设置」中打开「一键初始化」，选择语音包并下载。完成后确认已选中本地模型。第一次练习可以只用麦克风。',
+      tip:'本地转写无需密钥。录制他人前请征得同意。',
+      link:'去初始化', page:'settings', target:'btnSetup'
+    }, {
+      title:'选择回答模型',
+      copy:'在「模型与语音」中选择文本服务。可以填写 API Key 和模型名，或选择已登录的 Codex CLI。测试连接成功后，点击「保存全部设置」。',
+      tip:'只想记录对话？可以跳过这一步，并在面试页关闭「自动回答」。在线模型会接收提问和相关上下文。',
+      link:'去配置模型', page:'settings', target:'textProvider'
+    }, {
+      title:'试说第一个问题',
+      copy:'在「实时面试」开启「麦克风自测」，允许访问麦克风。说一句「请介绍一下自己」，稍作停顿，查看转写和悬浮窗。练习结束后点击「停止监听」。',
+      tip:'开启自测会立即尝试监听。要转写会议，请先关闭自测，再按系统提示授权录屏与系统音频。',
+      link:'去练习', page:'interview', target:'chkPractice'
+    }, {
+      title:'回顾刚才的对话',
+      copy:'停止监听后，打开「历史与复盘」，选择记录查看转写。配置文本模型后，可生成复盘总结与待办，或用跨场问答查找过去的提问。',
+      tip:'复盘会向所选模型提交记录。点击侧栏底部的「新手指引」，可以随时回看这四步。',
+      link:'查看历史', page:'history', target:'btnHistReview'
+    }
+  ];
+  let guideIndex = 0, guideSeen = false;
+  function showStep(index) {
+    guideIndex = index;
+    const item = guidePages[index];
+    $('guideHeading').textContent = item.title;
+    $('guideCopy').textContent = item.copy;
+    const speechTips = {
+      stream:'已找到流式语音模型文件，可跳过下载。录制他人前请征得同意。',
+      whisper:'已找到本地 Whisper 文件，可先试用现有模型。',
+      cloud:'当前配置为云端转写，监听时音频会发给所选服务。'
+    };
+    $('guideTip').textContent = index === 0 ? (speechTips[state?.speech_setup] || item.tip) : item.tip;
+    $('guideGo').textContent = item.link + ' →';
+    $('guideProgress').textContent = '第 ' + (index + 1) + ' 步，共 ' + guidePages.length + ' 步';
+    $('guideBack').hidden = !index;
+    $('guideNext').textContent = index === guidePages.length - 1 ? '完成指引' : '下一步';
+    guidePages.forEach((_, i) => {
+      const b = $('step' + i);
+      if (i === index) b.setAttribute('aria-current','step');
+      else b.removeAttribute('aria-current');
+    });
+  }
+  function openGuide() {
+    if (!hydrated || $('guide').open) return;
+    showStep(guideIndex);
+    $('guide').showModal();
+  }
+  function closeGuide() {
+    $('guide').close();
+    if (!guideSeen) {
+      guideSeen = true;
+      action('dismiss_guide').then(r => {
+        if (!r) { guideSeen = false; toast('未能保存指引偏好，下次启动会再次显示。'); }
+      });
+    }
+  }
+  guidePages.forEach((_, i) => $('step' + i).addEventListener('click', () => showStep(i)));
+  $('btnGuide').addEventListener('click', openGuide);
+  $('emptyHelp').addEventListener('click', () => {
+    if (!hydrated) return;
+    if (state.speech_setup === 'missing') showStep(0);
+    openGuide();
+  });
+  $('guideSkip').addEventListener('click', closeGuide);
+  $('guide').addEventListener('cancel', e => { e.preventDefault(); closeGuide(); });
+  $('guideBack').addEventListener('click', () => showStep(Math.max(0,guideIndex - 1)));
+  $('guideNext').addEventListener('click', () => {
+    if (guideIndex < guidePages.length - 1) showStep(guideIndex + 1);
+    else { guideIndex = 0; closeGuide(); }
+  });
+  $('guideGo').addEventListener('click', () => {
+    const step = guidePages[guideIndex];
+    closeGuide();
+    switchPage(step.page);
+    if (step.page === 'settings') document.querySelector('#setSeg [data-sub="models"]').click();
+    const target = $(step.target);
+    target.scrollIntoView({block:'center'});
+    target.focus({preventScroll:true});
+    target.classList.add('guide-target');
+    setTimeout(() => target.classList.remove('guide-target'), 2400);
+  });
+
+  /* ── Command Palette (⌘K) ── */
+  const COMMANDS = [
+    { label: '打开新手指引', group: '帮助', run: openGuide },
+    { label: '前往 · 实时面试', group: '导航', run: () => switchPage('interview') },
+    { label: '前往 · 笔试识题', group: '导航', run: () => switchPage('exam') },
+    { label: '前往 · 资料与提词', group: '导航', run: () => switchPage('knowledge') },
+    { label: '前往 · 历史与复盘', group: '导航', run: () => switchPage('history') },
+    { label: '前往 · 设置', group: '导航', run: () => switchPage('settings') },
+    { label: '开始 / 停止监听', group: '操作', run: () => action('toggle_listen') },
+    { label: '立即回答', group: '操作', run: () => action('answer_now') },
+    { label: '截图答题', group: '操作', run: () => action('screenshot') },
+    { label: '显示 / 隐藏悬浮窗', group: '窗口', run: () => action('toggle_overlay') },
+    { label: '显示 / 隐藏提词卡', group: '窗口', run: () => action('toggle_tp') },
+    { label: '手机扫码远程', group: '窗口', run: () => action('toggle_remote') },
+    { label: '切换防共享', group: '隐私', run: () => $('btnStealth').click() },
+    { label: '打开 AI 调用日志', group: '工具', run: () => action('open_call_log') },
+    { label: '打开 MCP 工具管理', group: '工具', run: () => action('open_mcp') },
+    { label: '保存全部设置', group: '操作', run: () => saveAll() },
+  ];
+
+  function openCmd() {
+    $('cmdBackdrop').classList.add('open');
+    $('cmdInput').value = '';
+    cmdIndex = 0;
+    renderCmd();
+    setTimeout(() => $('cmdInput').focus(), 20);
+  }
+  function closeCmd() { $('cmdBackdrop').classList.remove('open'); }
+  function renderCmd() {
+    const q = $('cmdInput').value.trim().toLowerCase();
+    cmdFiltered = COMMANDS.filter(c => !q || c.label.toLowerCase().includes(q) || c.group.toLowerCase().includes(q));
+    if (cmdIndex >= cmdFiltered.length) cmdIndex = 0;
+    const box = $('cmdList');
+    box.innerHTML = '';
+    cmdFiltered.forEach((c, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cmd-opt' + (i === cmdIndex ? ' sel' : '');
+      b.innerHTML = `<span>${c.label}</span><span class="group">${c.group}</span>`;
+      b.addEventListener('click', () => { closeCmd(); c.run(); });
+      box.appendChild(b);
+    });
+  }
+  $('cmdBtn').addEventListener('click', openCmd);
+  $('cmdBackdrop').addEventListener('click', (e) => { if (e.target === $('cmdBackdrop')) closeCmd(); });
+  $('cmdInput').addEventListener('input', () => { cmdIndex = 0; renderCmd(); });
+  document.addEventListener('keydown', (e) => {
+    if ($('guide').open) return;
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      $('cmdBackdrop').classList.contains('open') ? closeCmd() : openCmd();
+      return;
+    }
+    if (!$('cmdBackdrop').classList.contains('open')) return;
+    if (e.key === 'Escape') closeCmd();
+    else if (e.key === 'ArrowDown') { e.preventDefault(); cmdIndex = (cmdIndex + 1) % Math.max(1, cmdFiltered.length); renderCmd(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); cmdIndex = (cmdIndex - 1 + Math.max(1, cmdFiltered.length)) % Math.max(1, cmdFiltered.length); renderCmd(); }
+    else if (e.key === 'Enter' && cmdFiltered[cmdIndex]) { e.preventDefault(); const fn = cmdFiltered[cmdIndex].run; closeCmd(); fn(); }
+  });
+
+  /* ── Form population (once on init or explicit refresh) ── */
+  let hydrated = false;
+  function setCredential(prefix, present) {
+    const inp = $(prefix + 'Key');
+    inp.value = '';
+    inp.dataset.clear = '';
+    inp.dataset.saved = present ? 'yes' : '';
+    inp.dataset.endpoint = $(prefix + 'Base').value.trim();
+    inp.placeholder = present ? '已配置，留空保留' : '未配置';
+  }
+
+  function clearCredential(prefix) {
+    setCredential(prefix, false);
+    const inp = $(prefix + 'Key');
+    inp.dataset.clear = 'yes';
+    inp.placeholder = '保存后清除，可填入新 Key';
+  }
+
+  let codexModels = [];
+  let loadingCodex = false;
+  let codexDraft = '';
+  let codexDraftEffort = 'off';
+
+  function renderThinking(value = $('textThinking').value) {
+    const box = $('textThinking');
+    const provider = $('textProvider').value;
+    const codex = provider === 'codex_cli';
+    box.hidden = box.disabled = $('textThinkingLabel').hidden = provider === 'claude_cli';
+    const model = codex && codexModels.find(m => m.id === $('textModel').value.trim());
+    const apiLevels = {low:'低（low）', medium:'中（medium）', high:'高（high）'};
+    const labels = codex ? state.codex_efforts || apiLevels : apiLevels;
+    const levels = model?.efforts?.length ? model.efforts : Object.keys(labels);
+    box.replaceChildren();
+    for (const id of ['off', ...levels]) {
+      const option = document.createElement('option');
+      option.value = id;
+      option.textContent = id === 'off'
+        ? (codex ? '沿用 Codex 默认设置' : '关闭（最快）')
+        : (labels[id] || id) + (model?.default_effort === id ? ' · 模型推荐' : '');
+      box.appendChild(option);
+    }
+    box.value = levels.includes(value) ? value : 'off';
+  }
+
+  function renderCodexPicker(effort) {
+    const picker = $('codexModel');
+    const input = $('textModel');
+    const value = input.value.trim();
+    const manual = picker.value === '__custom__' && !value;
+    picker.replaceChildren();
+    const option = (id, name) => {
+      const opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = name;
+      picker.appendChild(opt);
+    };
+    option('', '使用 Codex 默认模型');
+    for (const {id, name} of codexModels) option(id, name && name !== id ? name + ' · ' + id : id);
+    option('__custom__', '手动填写模型 ID…');
+    picker.value = manual || (value && !codexModels.some(m => m.id === value)) ? '__custom__' : value;
+    input.hidden = picker.value !== '__custom__';
+    renderThinking(effort);
+  }
+
+  async function loadCodexModels() {
+    if (loadingCodex || $('textProvider').value !== 'codex_cli') return;
+    loadingCodex = $('codexRefresh').disabled = true;
+    $('codexStatus').textContent = '正在读取本机 Codex 模型…';
+    try {
+      const result = await api('/api/action', {action: 'codex_models'});
+      if (result.ok) codexModels = result.models;
+      $('codexStatus').textContent = result.message;
+      // 读取期间可能已经切换接入方式或编辑模型，始终以此刻的表单值为准。
+      if ($('textProvider').value === 'codex_cli') renderCodexPicker();
+    } catch {
+      $('codexStatus').textContent = '无法读取模型，仍可使用默认模型或手动填写。';
+    } finally {
+      loadingCodex = $('codexRefresh').disabled = false;
+    }
+  }
+
+  function showModelField(effort) {
+    const codex = $('textProvider').value === 'codex_cli';
+    $('codexControls').hidden = $('codexStatus').hidden = !codex;
+    $('textModel').hidden = false;
+    $('textModel').placeholder = codex ? '填写模型 ID，留空使用默认模型' : '';
+    if (codex) {
+      renderCodexPicker(effort);
+      loadCodexModels();
+    } else renderThinking(effort);
+  }
+
+  function displayTarget() {
+    const provider = $('textProvider').value;
+    const cli = provider === 'claude_cli' || provider === 'codex_cli';
+    const allowKey = provider === 'openai_compatible';
+    document.querySelectorAll('[data-non-cli]').forEach(el => el.hidden = cli);
+    document.querySelectorAll('[data-api-key]').forEach(el => el.hidden = !allowKey);
+    $('textBase').disabled = $('textBasePaste').disabled = cli;
+    $('textKey').disabled = $('textKeyClear').disabled = $('textKeyPaste').disabled = !allowKey;
+    $('textTemp').disabled = cli;
+    $('textTarget').textContent = cli
+      ? '本机 ' + provider.split('_')[0] + ' CLI，使用已登录的订阅账号，无需 API Key。测试通过后请保存设置。'
+      : ($('textBase').value.trim() || '请填写接口地址') + (provider === 'ollama' ? '（仅接受本机回环地址）' : '');
+  }
+
+  function changeProvider() {
+    const provider = $('textProvider').value;
+    if (!$('codexControls').hidden) {
+      codexDraft = $('textModel').value.trim();
+      codexDraftEffort = $('textThinking').value;
+    }
+    const defaults = {
+      codex_cli: ['', codexDraft],
+      openai_compatible: ['https://api.deepseek.com/v1', 'deepseek-chat'],
+      ollama: ['http://localhost:11434/v1', 'llama3.2'],
+    };
+    [$('textBase').value, $('textModel').value] = defaults[provider] || ['', ''];
+    clearCredential('text');
+    displayTarget();
+    showModelField(provider === 'codex_cli' ? codexDraftEffort : 'off');
+  }
+
+  function renderStreams(list, value) {
+    const box = $('streamModel');
+    box.innerHTML = '';
+    for (const model of list || []) {
+      const opt = document.createElement('option');
+      opt.value = model.value;
+      opt.textContent = model.label;
+      box.appendChild(opt);
+    }
+    if (value) box.value = value;
+  }
+
+  function renderCompany(s) {
+    const active = s.company ?? s.config?.knowledge?.company ?? '';
+    state.config.knowledge.company = active;
+    for (const id of ['quickCompany', 'knCompany']) {
+      const sel = $(id);
+      sel.innerHTML = '';
+      for (const name of ['', ...(s.companies || [])]) {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name || '通用（未选公司）';
+        sel.appendChild(opt);
+      }
+      sel.value = active;
+    }
+    const draft = drafts.get(active);
+    drafts.delete(active);
+    state.company_text = s.company_text || '';
+    state.tp_text = s.tp_text || '';
+    $('companyEdit').value = draft?.company ?? state.company_text;
+    $('tpEdit').value = draft?.points ?? state.tp_text;
+    renderFolders(s.folders || []);
+  }
+
+  function renderPractice(active) {
+    $('chkPractice').checked = active;
+    // Keep the meeting preferences intact while only the microphone is in use.
+    $('chkDual').disabled = active;
+    $('chkMuteThem').disabled = active;
+  }
+
+  function renderSpeech(listening) {
+    const practice = $('chkPractice').checked;
+    const setup = state.speech_setup;
+    const ready = setup === 'stream' || setup === 'whisper';
+    let title = '等待第一句对话';
+    let note = practice ? '点击「开始监听」，用麦克风练习提问。' : '点击「开始监听」，在这里查看分角色转写。';
+    if (listening) {
+      title = '正在聆听';
+      note = '说完一句话，稍作停顿即可看到转写。';
+    } else if (setup === 'missing') {
+      title = '先准备语音转写';
+      note = '进入「设置 → 一键初始化」下载语音包，或在「模型与语音」检查配置。';
+    } else if (setup === 'cloud') {
+      note = '已配置云端转写。开始监听后，音频会发给所选服务。';
+    } else if (ready && practice && $('chkMuteYou').checked) {
+      note = '已静音我方。练习前请先取消静音。';
+    }
+    $('emptyTitle').textContent = title;
+    $('emptyNote').textContent = note;
+    $('runState').textContent = (practice ? '麦克风自测 · ' : '') + (listening ? '正在监听' : '尚未监听');
+  }
+
+  function hydrateForms(s) {
+    state = s;
+    const cfg = s.config;
+    renderCompany(s);
+    $('knowledgeEdit').value = s.knowledge_text || '';
+    $('chkKnEnabled').checked = cfg.knowledge?.enabled !== false;
+    $('ragDepth').value = cfg.knowledge?.depth || 'balanced';
+
+    // Interview / Exam
+    $('chkDual').checked = cfg.audio?.dual_channel !== false;
+    $('chkAuto').checked = !!cfg.answer?.auto;
+    $('chkQOnly').checked = cfg.answer?.question_only !== false;
+    renderPractice(cfg.audio?.source === 'microphone');
+    $('chkMuteThem').checked = !!cfg.audio?.mute_them;
+    $('chkMuteYou').checked = !!cfg.audio?.mute_you;
+
+    const cmode = cfg.capture?.mode || 'window';
+    $('captureSeg').querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === cmode));
+
+    // Models
+    const tp = $('textProvider');
+    tp.innerHTML = '';
+    const cli = s.cli_avail || {};
+    [
+      ['openai_compatible', 'OpenAI 兼容接口（API Key）'],
+      ['ollama', `本地 Ollama（免 Key${cli.ollama ? ' · 已检测' : ''}）`],
+      ['claude_cli', `Claude 订阅 CLI（Beta${cli.claude_cli ? ' · 已检测' : ''}）`],
+      ['codex_cli', `ChatGPT Codex CLI（Beta${cli.codex_cli ? ' · 已检测' : ''}）`],
+    ].forEach(([v, lbl]) => {
+      const o = document.createElement('option'); o.value = v; o.textContent = lbl; tp.appendChild(o);
+    });
+    tp.value = cfg.text_api?.provider || 'openai_compatible';
+    $('textBase').value = cfg.text_api?.base_url || '';
+    setCredential('text', !!cfg.text_api?.has_api_key);
+    $('textModel').value = cfg.text_api?.model || '';
+    $('textTemp').value = cfg.text_api?.temperature ?? 0.4;
+    displayTarget();
+    showModelField(cfg.text_api?.thinking_effort || 'off');
+
+    $('visionBase').value = cfg.vision_api?.base_url || '';
+    setCredential('vision', !!cfg.vision_api?.has_api_key);
+    $('visionModel').value = cfg.vision_api?.model || '';
+    $('visionThinking').value = cfg.vision_api?.thinking_effort || 'off';
+    $('visionTemp').value = cfg.vision_api?.temperature ?? 0.2;
+
+    renderStreams(s.stream_models, cfg.asr_stream?.model_dir);
+    $('chkLocalAsr').checked = !!cfg.asr_local?.enabled;
+    $('asrBase').value = cfg.asr_api?.base_url || '';
+    setCredential('asr', !!cfg.asr_api?.has_api_key);
+    $('asrModel').value = cfg.asr_api?.model || '';
+    $('asrLang').value = cfg.asr_api?.language ?? '';
+
+    // Hotkeys
+    const hkDefs = [
+      ['screenshot', '截图答题'], ['add_shot', '追加截图'], ['submit_shots', '提交暂存'],
+      ['toggle_overlay', '显示 / 隐藏悬浮窗'], ['toggle_listen', '开始 / 停止监听'], ['answer_now', '立即回答'], ['quit', '退出程序'],
+    ];
+    const hkForm = $('hkForm');
+    hkForm.innerHTML = '';
+    hkDefs.forEach(([k, lbl]) => {
+      const span = document.createElement('span'); span.className = 'form-label'; span.textContent = lbl;
+      const inp = document.createElement('input'); inp.className = 'input'; inp.id = 'hk_' + k;
+      inp.value = (cfg.hotkeys && cfg.hotkeys[k]) || '';
+      hkForm.appendChild(span); hkForm.appendChild(inp);
+    });
+
+    // Appearance & audio
+    $('chkHideDock').checked = !!cfg.ui?.hide_dock_in_stealth;
+    const op = Math.round((cfg.ui?.opacity ?? 0.94) * 100);
+    $('rngOpacity').value = op; $('lblOpacity').textContent = op + '%';
+    $('numFont').value = cfg.ui?.font_size ?? 14;
+    $('audioSource').value = cfg.audio?.source || 'loopback';
+    $('chkAutoMeet').checked = cfg.audio?.auto_detect_meetings !== false;
+    $('numChunk').value = cfg.audio?.chunk_seconds ?? 4.0;
+    $('numRms').value = cfg.audio?.silence_rms ?? 0.003;
+    $('numDebounce').value = cfg.answer?.debounce_seconds ?? 1.5;
+    $('numMinChars').value = cfg.answer?.min_new_chars ?? 8;
+
+    $('promptInterview').value = cfg.prompts?.interview || '';
+    $('promptExam').value = cfg.prompts?.exam || '';
+    hydrated = true;
+    guideSeen = !s.show_guide;
+    $('btnGuide').disabled = false;
+    if (s.show_guide) openGuide();
+  }
+
+  function renderFolders(list) {
+    const box = $('folderList');
+    box.innerHTML = '';
+    if (!list.length) {
+      box.innerHTML = '<div class="muted" style="padding:18px;text-align:center">尚未挂载本地文件夹</div>';
+      return;
+    }
+    list.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'folder-row';
+      const scope = document.createElement('span');
+      scope.className = 'scope-pill';
+      scope.textContent = item.scope || '全局';
+      const path = document.createElement('span');
+      path.style.cssText = 'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px';
+      path.textContent = path.title = item.path;
+      row.append(scope, path);
+      const rm = document.createElement('button');
+      rm.type = 'button'; rm.className = 'btn btn-ghost'; rm.textContent = '移除';
+      rm.addEventListener('click', async () => {
+        const company = state.config.knowledge.company;
+        const r = await action('remove_folder', { scope: item.scope, path: item.path });
+        if (r && company === state.config.knowledge.company) renderFolders(r.folders);
+      });
+      row.appendChild(rm);
+      box.appendChild(row);
+    });
+  }
+
+  function renderTranscript(lines) {
+    const feed = $('transcriptFeed');
+    const nearBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 80;
+    $('trEmpty').hidden = lines.length > 0;
+    feed.hidden = !lines.length;
+    feed.innerHTML = '';
+    lines.forEach(line => {
+      const m = /^\[([^\]]+)\]\[(我|对方)\]\s*(.*)$/.exec(line);
+      const row = document.createElement('div'); row.className = 'tr-row';
+      row.innerHTML = '<span class="tr-time"></span><span class="tr-tag"></span><span class="tr-text"></span>';
+      row.querySelector('.tr-time').textContent = m ? m[1] : '';
+      const tag = row.querySelector('.tr-tag');
+      tag.classList.add(m?.[2] === '我' ? 'you' : 'them');
+      tag.textContent = m ? m[2] : '对话';
+      row.querySelector('.tr-text').textContent = m ? m[3] : line;
+      feed.appendChild(row);
+    });
+    if (nearBottom) feed.scrollTop = feed.scrollHeight;
+  }
+
+  function renderHistory(sessions) {
+    const box = $('histList');
+    box.innerHTML = '';
+    if (!sessions.length) {
+      box.innerHTML = '<div class="muted" style="padding:20px;text-align:center">暂无历史会话</div>';
+      return;
+    }
+    sessions.forEach(s => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'list-item' + (s.id === selectedSessionId ? ' active' : '');
+      b.innerHTML = '<span class="li-title"></span><span class="li-meta"></span>';
+      b.querySelector('.li-meta').textContent = '转写 ' + s.tr_count + ' · 问答 ' + s.qa_count;
+      b.querySelector('.li-title').textContent = s.title + (s.active ? ' [进行中]' : '');
+      b.addEventListener('click', () => loadSessionDetail(s.id));
+      box.appendChild(b);
+    });
+  }
+
+  async function refreshHistory() {
+    const request = ++historyRequest;
+    try {
+      const sessions = await api('/api/history');
+      if (request !== historyRequest) return;
+      state.history = sessions;
+      renderHistory(sessions);
+      if (selectedSessionId && sessions.some(s => s.id === selectedSessionId)) {
+        await loadSessionDetail(selectedSessionId);
+      } else {
+        selectedSessionId = null;
+        updateReviewButton();
+        $('histTitle').textContent = '选择左侧会话查看完整记录';
+        $('histDetail').value = '';
+      }
+    } catch (e) { toast('刷新会话失败：' + e.message); }
+  }
+
+  async function loadSessionDetail(id) {
+    const request = ++detailRequest;
+    selectedSessionId = id;
+    updateReviewButton();
+    document.querySelectorAll('#histList .list-item').forEach((el, i) => {
+      const s = (state.history || [])[i];
+      el.classList.toggle('active', s && s.id === id);
+    });
+    let d;
+    try { d = await api('/api/session?id=' + encodeURIComponent(id)); }
+    catch (e) { toast('加载会话失败：' + e.message); return; }
+    if (id !== selectedSessionId || request !== detailRequest) return;
+    if (!d?.detail) {
+      $('histDetail').value = '';
+      $('histTitle').textContent = '会话已不存在，请刷新';
+      return;
+    }
+    const info = d.detail;
+    $('histTitle').textContent = `${info.title}  (${info.started_at})`;
+    $('histDetail').value = d.formatted || '（暂无记录）';
+  }
+
+  function readCredential(prefix) {
+    const inp = $(prefix + 'Key');
+    const value = inp.value.trim();
+    return value || inp.dataset.clear ? {api_key: value} : {};
+  }
+
+  function numberField(id, fallback) {
+    const input = $(id);
+    if (!input.value.trim()) return fallback;
+    const value = Number(input.value);
+    if (!Number.isFinite(value) || value < Number(input.min) || value > Number(input.max)) {
+      throw new Error('数值须在 ' + input.min + ' 和 ' + input.max + ' 之间。');
+    }
+    return value;
+  }
+
+  function collectConfig() {
+    const cfg = JSON.parse(JSON.stringify(state.config));
+    cfg.text_api = {
+      ...cfg.text_api,
+      provider: $('textProvider').value,
+      base_url: $('textBase').value.trim(),
+      ...readCredential('text'),
+      model: $('textModel').value.trim(),
+      thinking_effort: $('textThinking').value,
+      temperature: numberField('textTemp', 0.4),
+    };
+    cfg.vision_api = {
+      ...cfg.vision_api,
+      base_url: $('visionBase').value.trim(),
+      ...readCredential('vision'),
+      model: $('visionModel').value.trim(),
+      thinking_effort: $('visionThinking').value,
+      temperature: numberField('visionTemp', 0.2),
+    };
+    cfg.asr_api = {
+      ...cfg.asr_api,
+      base_url: $('asrBase').value.trim(),
+      ...readCredential('asr'),
+      model: $('asrModel').value.trim(),
+      language: $('asrLang').value.trim(),
+    };
+    cfg.asr_local = { enabled: $('chkLocalAsr').checked };
+    cfg.asr_stream = { ...cfg.asr_stream, model_dir: $('streamModel').value || cfg.asr_stream?.model_dir || '' };
+    cfg.knowledge = { ...cfg.knowledge, enabled: $('chkKnEnabled').checked, company: $('knCompany').value, depth: $('ragDepth').value };
+    cfg.audio = {
+      ...cfg.audio,
+      source: $('audioSource').value,
+      dual_channel: $('chkDual').checked,
+      mute_you: $('chkMuteYou').checked,
+      mute_them: $('chkMuteThem').checked,
+      auto_detect_meetings: $('chkAutoMeet').checked,
+      chunk_seconds: numberField('numChunk', 4.0),
+      silence_rms: numberField('numRms', 0.003),
+    };
+    cfg.answer = {
+      ...cfg.answer,
+      auto: $('chkAuto').checked,
+      question_only: $('chkQOnly').checked,
+      debounce_seconds: numberField('numDebounce', 1.5),
+      min_new_chars: numberField('numMinChars', 8),
+    };
+    cfg.ui = {
+      ...cfg.ui,
+      hide_dock_in_stealth: $('chkHideDock').checked,
+      opacity: (numberField('rngOpacity', 94)) / 100,
+      font_size: numberField('numFont', 14),
+    };
+    cfg.prompts = { ...cfg.prompts, interview: $('promptInterview').value, exam: $('promptExam').value };
+    cfg.hotkeys = { ...cfg.hotkeys };
+    ['screenshot','add_shot','submit_shots','toggle_overlay','toggle_listen','answer_now','quit'].forEach(k => {
+      const inp = $('hk_' + k);
+      if (inp) cfg.hotkeys[k] = inp.value.trim();
+    });
+    // 这些字段已有独立即时保存动作，避免旧快照覆盖刚刚变更的值。
+    delete cfg.capture;
+    delete cfg.ui.stealth_mode;
+    delete cfg.answer.auto;
+    delete cfg.answer.question_only;
+    delete cfg.knowledge.enabled;
+    for (const field of ['mute_you','mute_them','dual_channel']) delete cfg.audio[field];
+    return cfg;
+  }
+
+  async function saveAll() {
+    if (!hydrated || companyBusy || $('btnSaveAll').disabled) return;
+    let cfg;
+    try { cfg = collectConfig(); } catch (e) { toast(e.message); return; }
+    const updates = {};
+    for (const [field, id] of [['knowledge_text','knowledgeEdit'], ['company_text','companyEdit'], ['tp_text','tpEdit']]) {
+      if ($(id).value !== state[field]) updates[field] = $(id).value;
+    }
+    $('btnSaveAll').disabled = true;
+    const r = await action('save_all', { config: cfg, ...updates });
+    $('btnSaveAll').disabled = false;
+    if (!r) return;
+    if (!cfg.knowledge.company) delete updates.company_text;
+    for (const [prefix, section] of [['text','text_api'],['vision','vision_api'],['asr','asr_api']]) {
+      if ($(prefix + 'Key').value.trim() === (cfg[section].api_key || '')) {
+        setCredential(prefix, r.has_keys[section]);
+      }
+    }
+    if (cfg.knowledge.company === state.config.knowledge.company) Object.assign(state, updates);
+    state.speech_setup = r.speech_setup;
+    renderPractice(cfg.audio.source === 'microphone');
+  }
+
+  let stealthRevision = 0;
+  let stealthBusy = false;
+  function renderStealth(s) {
+    const button = $('btnStealth');
+    button.setAttribute('aria-pressed', String(s.stealth_mode));
+    button.dataset.status = s.capture_status;
+    button.title = s.capture_hint;
+    $('stealthLabel').textContent = s.capture_label;
+    $('chkStealth').checked = s.stealth_mode;
+    if ($('captureStatus').textContent !== s.capture_hint) $('captureStatus').textContent = s.capture_hint;
+    button.disabled = $('chkStealth').disabled = false;
+  }
+
+  async function setStealth(enabled) {
+    stealthBusy = $('btnStealth').disabled = $('chkStealth').disabled = true;
+    const result = await action('set_stealth', { enabled });
+    // 忽略回执之前发出的轮询，避免其旧结果盖过本次操作。
+    ++stealthRevision;
+    stealthBusy = false;
+    if (result) renderStealth(result);
+    else {
+      $('chkStealth').checked = $('btnStealth').getAttribute('aria-pressed') === 'true';
+      $('btnStealth').disabled = $('chkStealth').disabled = false;
+    }
+  }
+
+  async function refresh() {
+    if (refreshing) return;
+    refreshing = true;
+    try {
+      if (!hydrated) {
+        const forms = await api('/api/action', { action:'load_forms' });
+        if (!forms.ok) throw new Error(forms.message || '表单加载失败');
+        hydrateForms(forms);
+      }
+      const revision = stealthRevision;
+      const s = await api('/api/state?rev=' + transcriptRevision);
+      // Status & live state
+      $('statusText').textContent = $('statusText').title = s.status || '待命';
+      $('listenDeck').classList.toggle('listening', !!s.listening);
+      renderSpeech(s.listening);
+      const seconds = s.elapsed_seconds || 0;
+      $('elapsed').textContent = [Math.floor(seconds/3600), Math.floor(seconds/60)%60, seconds%60]
+        .map(n => String(n).padStart(2,'0')).join(':');
+      $('statusLine').classList.toggle('live', !!s.listening);
+      const lb = $('btnListen');
+      lb.className = 'btn ' + (s.listening ? 'btn-danger' : 'btn-primary');
+      $('listenLabel').textContent = s.listening ? '停止监听' : '开始监听';
+
+      if (!$('chkAuto').disabled) $('chkAuto').checked = !!s.auto;
+      if (revision === stealthRevision && !stealthBusy) renderStealth(s);
+
+      // Meeting banner
+      const mb = $('meetingBanner');
+      if (s.detected_meeting) {
+        $('meetingText').textContent = `检测到「${s.detected_meeting}」正在运行`;
+        mb.classList.add('show');
+      } else mb.classList.remove('show');
+
+      // Pending shots
+      const shots = s.pending_shots || 0;
+      $('btnSubmitShots').textContent = `提交暂存 (${shots})`;
+      $('btnSubmitShots').disabled = shots === 0;
+      $('btnClearShots').disabled = shots === 0;
+      const badge = $('shotBadge');
+      badge.textContent = String(shots);
+      badge.style.display = shots > 0 ? '' : 'none';
+
+      // TP Progress
+      const tp = s.tp_progress || [0, 0];
+      const tpp = $('tpProgress');
+      if (tp[1] > 0) { tpp.textContent = `提词进度 ${tp[0]}/${tp[1]}`; tpp.classList.add('show'); }
+      else tpp.classList.remove('show');
+
+      // Hotkeys display
+      const dhk = s.display_hotkeys || {};
+      $('hkListen').textContent = dhk.toggle_listen || '';
+      $('hkAnswer').textContent = dhk.answer_now || '';
+      $('hkShot').textContent = dhk.screenshot || '';
+      $('hkAdd').textContent = dhk.add_shot || '';
+      const hotkeys = [
+        ['监听', dhk.toggle_listen], ['回答', dhk.answer_now],
+        ['截图', dhk.screenshot], ['追加', dhk.add_shot], ['悬浮窗', dhk.toggle_overlay],
+      ];
+      if (state.hotkeySignature !== JSON.stringify(hotkeys)) {
+        state.hotkeySignature = JSON.stringify(hotkeys);
+        $('hkStrip').replaceChildren();
+        for (const [label, value] of hotkeys) {
+          if (!value) continue;
+          const span = document.createElement('span');
+          span.className = 'hk-item';
+          span.textContent = label;
+          const key = document.createElement('kbd');
+          key.textContent = value;
+          span.appendChild(key);
+          $('hkStrip').appendChild(span);
+        }
+      }
+      if (s.transcript_lines) renderTranscript(s.transcript_lines);
+      transcriptRevision = s.transcript_revision;
+      reviewingSessions = s.reviewing || [];
+      updateReviewButton();
+      if (historyRevision !== s.history_revision) {
+        historyRevision = s.history_revision;
+        if (document.querySelector('.page.active')?.dataset.page === 'history') refreshHistory();
+      }
+    } catch (e) {
+      $('statusText').textContent = '同步失败，正在重试';
+      $('statusText').title = e.message;
+    } finally { refreshing = false; }
+  }
+
+  // Decorative contours are independent of the audio input.
+  $('threadLines').innerHTML = Array.from({length:24}, (_,i) =>
+    `<path d="M0 ${100+i} C150 ${128-i*3} 176 ${-60+i*3} 262 ${60+i*1.8} S390 ${150-i*6} 466 ${62+i*4} S530 ${66+i} 560 ${40+i}"/>`
+  ).join('');
+
+  /* ── Wire Controls ── */
+  $('btnOverlay').addEventListener('click', () => action('toggle_overlay'));
+  $('btnTP').addEventListener('click', () => action('toggle_tp'));
+  $('btnOpenTP').addEventListener('click', () => action('toggle_tp'));
+  $('btnRemote').addEventListener('click', () => action('toggle_remote'));
+  $('btnStealth').addEventListener('click', () => setStealth(!$('chkStealth').checked));
+  $('chkStealth').addEventListener('change', e => setStealth(e.target.checked));
+  $('btnShareHideSettings').addEventListener('click', () => action('hide_for_sharing'));
+  $('btnBookmark').addEventListener('click', () => action('bookmark'));
+  $('btnExportNotes1').addEventListener('click', () => action('save_notes'));
+  $('btnExportNotes2').addEventListener('click', () => action('save_notes'));
+  $('btnMeetingStart').addEventListener('click', () => action('start_listen'));
+  $('btnListen').addEventListener('click', () => action('toggle_listen'));
+  $('btnAnswerNow').addEventListener('click', () => action('answer_now'));
+  $('btnShot').addEventListener('click', () => action('screenshot'));
+  $('btnAddShot').addEventListener('click', () => action('add_shot'));
+  $('btnSubmitShots').addEventListener('click', () => action('submit_shots'));
+  $('btnClearShots').addEventListener('click', () => action('clear_shots'));
+  $('btnSaveAll').addEventListener('click', saveAll);
+
+  $('btnClearTr').addEventListener('click', () => {
+    if (!clearArmed) {
+      clearArmed = true;
+      $('btnClearTr').classList.add('danger-armed');
+      $('btnClearTr').textContent = '确认清空?';
+      clearTimeout(clearTimer);
+      clearTimer = setTimeout(() => {
+        clearArmed = false;
+        $('btnClearTr').classList.remove('danger-armed');
+        $('btnClearTr').textContent = '清空';
+      }, 2800);
+      return;
+    }
+    clearArmed = false;
+    clearTimeout(clearTimer);
+    $('btnClearTr').classList.remove('danger-armed');
+    $('btnClearTr').textContent = '清空';
+    action('clear_transcript');
+  });
+
+  function bindFlag(id, name, extra = {}) {
+    $(id).addEventListener('change', async (e) => {
+      const input = e.target;
+      const checked = input.checked;
+      input.disabled = true;
+      const r = await action(name, { ...extra, value: checked });
+      if (!r) input.checked = !checked;
+      else if (id === 'chkPractice') {
+        $('audioSource').value = checked ? 'microphone' : 'loopback';
+        renderPractice(checked);
+      }
+      input.disabled = (id === 'chkDual' || id === 'chkMuteThem') && $('chkPractice').checked;
+    });
+  }
+  bindFlag('chkDual', 'set_audio_flag', { key: 'dual_channel' });
+  bindFlag('chkMuteThem', 'set_audio_flag', { key: 'mute_them' });
+  bindFlag('chkMuteYou', 'set_audio_flag', { key: 'mute_you' });
+  bindFlag('chkAuto', 'set_auto');
+  bindFlag('chkPractice', 'set_practice');
+  bindFlag('chkQOnly', 'set_question_only');
+  bindFlag('chkKnEnabled', 'set_knowledge_enabled');
+  $('codexModel').addEventListener('change', () => {
+    const id = $('codexModel').value;
+    const input = $('textModel');
+    input.hidden = id !== '__custom__';
+    if (input.hidden) input.value = id;
+    else { input.focus(); input.select(); }
+    renderThinking();
+  });
+  $('textModel').addEventListener('input', () => {
+    if ($('textProvider').value === 'codex_cli') renderThinking();
+  });
+  $('codexRefresh').addEventListener('click', loadCodexModels);
+  $('textProvider').addEventListener('change', changeProvider);
+  $('textBase').addEventListener('input', displayTarget);
+  for (const prefix of ['text','vision','asr']) {
+    for (const part of ['Base', 'Key']) {
+      const id = prefix + part;
+      $(id + 'Paste').addEventListener('click', event => {
+        const input = $(id);
+        if (!event.isTrusted || input.disabled) return;
+        input.focus();
+        input.select();
+        const paste = window.webkit?.messageHandlers?.pasteField;
+        if (paste) paste.postMessage(id);
+        else toast('请使用系统粘贴快捷键');
+      });
+    }
+    $(prefix + 'Base').addEventListener('input', () => {
+      const key = $(prefix + 'Key');
+      if ($(prefix + 'Base').value.trim() === key.dataset.endpoint) return;
+      const hadKey = key.value || key.dataset.saved === 'yes';
+      clearCredential(prefix);
+      if (hadKey) toast('接口地址已变更，请为新地址重新粘贴 API Key');
+    });
+    $(prefix + 'KeyClear').addEventListener('click', () => clearCredential(prefix));
+  }
+  $('rngOpacity').addEventListener('input', (e) => $('lblOpacity').textContent = e.target.value + '%');
+
+  $('captureSeg').querySelectorAll('.seg-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const buttons = $('captureSeg').querySelectorAll('.seg-btn');
+      buttons.forEach(b => b.disabled = true);
+      const result = await action('set_capture_mode', { mode: btn.dataset.val });
+      buttons.forEach(b => {
+        b.disabled = false;
+        if (result) b.classList.toggle('active', b === btn);
+      });
+    });
+  });
+
+  async function selectCompany(name, operation = 'select_company') {
+    if (companyBusy || !hydrated) return;
+    companyBusy = true;
+    const prior = state.config.knowledge.company;
+    const fields = ['quickCompany','knCompany','btnNewCo','btnDelCo','companyEdit','tpEdit','btnOptCo','btnSaveCo','btnSaveTP'];
+    for (const id of fields) $(id).disabled = true;
+    const company = $('companyEdit').value;
+    const points = $('tpEdit').value;
+    const draft = {};
+    if (company !== state.company_text) draft.company = company;
+    if (points !== state.tp_text) draft.points = points;
+    if (Object.keys(draft).length) drafts.set(prior, draft);
+    else drafts.delete(prior);
+    const r = await action(operation, {company: name});
+    if (r) {
+      if (operation === 'delete_company') drafts.delete(prior);
+      renderCompany(r);
+    } else {
+      $('quickCompany').value = $('knCompany').value = prior;
+    }
+    for (const id of fields) $(id).disabled = false;
+    companyBusy = false;
+  }
+  function applyOptimization(company, original, result) {
+    if (companyBusy || state.config.knowledge.company !== company || $('companyEdit').value !== original) {
+      return toast('公司或资料已变更，未覆盖当前草稿');
+    }
+    $('companyEdit').value = result;
+    toast('整理完成，请检查后保存');
+  }
+  $('quickCompany').addEventListener('change', (e) => selectCompany(e.target.value));
+  $('knCompany').addEventListener('change', (e) => selectCompany(e.target.value));
+  $('btnNewCo').addEventListener('click', () => selectCompany('', 'new_company'));
+  $('btnDelCo').addEventListener('click', () => selectCompany($('knCompany').value, 'delete_company'));
+  async function saveCompanyField(actionName, id, field) {
+    const company = state.config.knowledge.company;
+    const text = $(id).value;
+    const r = await action(actionName, {company, text});
+    if (r && state.config.knowledge.company === company) state[field] = text;
+  }
+  $('btnSaveCo').addEventListener('click', () => saveCompanyField('save_company', 'companyEdit', 'company_text'));
+  $('btnSaveTP').addEventListener('click', () => saveCompanyField('save_tp', 'tpEdit', 'tp_text'));
+  $('btnOptCo').addEventListener('click', () => action('optimize_company', {
+    company: $('knCompany').value, text: $('companyEdit').value, knowledge: $('knowledgeEdit').value
+  }));
+  $('btnImportKn').addEventListener('click', async () => {
+    const r = await action('import_knowledge');
+    if (r?.append_text) $('knowledgeEdit').value = [$('knowledgeEdit').value, r.append_text].filter(Boolean).join('\n\n');
+  });
+  $('btnAddFolder').addEventListener('click', async () => {
+    const company = state.config.knowledge.company;
+    const r = await action('add_folder', { company });
+    if (r && company === state.config.knowledge.company) renderFolders(r.folders);
+  });
+  $('btnReindex').addEventListener('click', () => action('reindex_folders', { company: $('knCompany').value }));
+
+  $('btnHistRefresh').addEventListener('click', refreshHistory);
+  $('btnHistDel').addEventListener('click', async () => {
+    if (!selectedSessionId) return toast('请先选择一场会话');
+    const r = await action('delete_session', { id: selectedSessionId });
+    if (r) await refreshHistory();
+  });
+  $('btnHistReview').addEventListener('click', () => {
+    if (!selectedSessionId) return toast('请先选择一场会话');
+    const op = reviewingSessions.includes(selectedSessionId) ? 'cancel_review' : 'generate_review';
+    action(op, { id: selectedSessionId });
+  });
+  function showHistoryAnswer(text) {
+    $('histQaOut').value = text;
+    $('btnHistQa').disabled = false;
+  }
+  $('btnHistQa').addEventListener('click', async () => {
+    const q = $('histQaInput').value.trim();
+    if (!q) return;
+    $('histQaOut').value = '正在检索历史记录与文档并生成带引用回答…';
+    $('btnHistQa').disabled = true;
+    const r = await action('ask_history', { query: q, depth: $('ragDepth').value });
+    if (!r) showHistoryAnswer('未提交，请检查模型配置后重试。');
+  });
+  $('histQaInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btnHistQa').click(); });
+
+  $('btnCallLog').addEventListener('click', () => action('open_call_log'));
+  $('btnSetup').addEventListener('click', async () => {
+    const r = await action('open_setup');
+    if (r?.stream_models) {
+      const draft = $('streamModel').value;
+      const keepDraft = !r.model_ready && r.stream_models.some(model => model.value === draft);
+      renderStreams(r.stream_models, keepDraft ? draft : r.model_dir);
+      state.config.asr_stream.model_dir = r.model_dir;
+      state.speech_setup = r.speech_setup;
+    }
+  });
+  $('btnEnvCheck').addEventListener('click', () => action('check_env'));
+  $('btnProbeAudio').addEventListener('click', () => action('probe_audio'));
+  $('btnMCP').addEventListener('click', () => action('open_mcp'));
+  function testConnection(kind) {
+    try { action('test_connection', { kind, config: collectConfig() }); }
+    catch (e) { toast(e.message); }
+  }
+  $('btnTestText').addEventListener('click', () => testConnection('text'));
+  $('btnTestVision').addEventListener('click', () => testConnection('vision'));
+  $('btnResetHK').addEventListener('click', async () => {
+    const r = await action('reset_hotkeys');
+    if (r && r.hotkeys) Object.entries(r.hotkeys).forEach(([k, v]) => { const i = $('hk_' + k); if (i) i.value = v; });
+  });
+  $('btnResetPrompts').addEventListener('click', async () => {
+    const r = await action('reset_prompts');
+    if (r) { $('promptInterview').value = r.interview; $('promptExam').value = r.exam; }
+  });
+  $('btnOpenInputPerm').addEventListener('click', () => action('open_input_perm'));
+  $('btnScreenPerm').addEventListener('click', () => action('open_screen_perm'));
+
+  refresh();
+  setInterval(refresh, 600);
+</script>
+</body>
+</html>
