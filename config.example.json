@@ -1,0 +1,95 @@
+{
+  "text_api": {
+    "provider": "openai_compatible",
+    "base_url": "https://api.deepseek.com/v1",
+    "api_key": "",
+    "model": "deepseek-chat",
+    "temperature": 0.4,
+    "thinking_effort": "off"
+  },
+  "vision_api": {
+    "base_url": "https://api.deepseek.com/v1",
+    "api_key": "",
+    "model": "deepseek-flash",
+    "temperature": 0.2,
+    "thinking_effort": "off"
+  },
+  "asr_api": {
+    "base_url": "https://api.siliconflow.cn/v1",
+    "api_key": "",
+    "model": "FunAudioLLM/SenseVoiceSmall",
+    "language": ""
+  },
+  "asr_local": {
+    "enabled": true,
+    "model": "small",
+    "device": "cpu",
+    "compute_type": "int8",
+    "download_root": "models/whisper",
+    "hf_endpoint": "https://hf-mirror.com"
+  },
+  "asr_stream": {
+    "enabled": true,
+    "model_dir": "models/sherpa-onnx-streaming-zipformer-zh-int8-2025-06-30",
+    "num_threads": 2,
+    "endpoint_silence_ms": 180,
+    "endpoint_grace_ms": 200,
+    "min_speech_ms": 200
+  },
+  "audio": {
+    "source": "loopback",
+    "dual_channel": true,
+    "mute_you": false,
+    "mute_them": false,
+    "auto_detect_meetings": true,
+    "chunk_seconds": 4.0,
+    "samplerate": 16000,
+    "silence_rms": 0.003
+  },
+  "capture": {
+    "mode": "window"
+  },
+  "knowledge": {
+    "enabled": true,
+    "max_chars": 12000,
+    "company": "",
+    "company_max_chars": 2500,
+    "depth": "balanced",
+    "folders": {}
+  },
+  "answer": {
+    "auto": true,
+    "question_only": true,
+    "debounce_seconds": 1.5,
+    "min_new_chars": 8,
+    "max_context_chars": 4000
+  },
+  "ui": {
+    "opacity": 0.94,
+    "font_size": 14,
+    "width": 580,
+    "height": 460,
+    "x": null,
+    "y": null,
+    "onboarding_seen": false,
+    "stealth_mode": false,
+    "hide_dock_in_stealth": false
+  },
+  "mcp": {
+    "servers": []
+  },
+  "hotkeys": {
+    "toggle_overlay": "ctrl+alt+h",
+    "screenshot": "ctrl+alt+s",
+    "add_shot": "ctrl+alt+a",
+    "submit_shots": "ctrl+alt+shift+s",
+    "toggle_listen": "ctrl+alt+l",
+    "answer_now": "ctrl+alt+enter",
+    "quit": "ctrl+alt+shift+q"
+  },
+  "prompts": {
+    "interview": "你是我的面试实时助手。下面是一段会议软件捕获的实时转写，可能同时包含多位说话人（面试官、其他面试官、HR，甚至我自己的声音）。\n\n请只针对“面试官最近向我提出的那个问题”作答；其他人的闲聊、我的发言、以及不是问题的内容都不要回答，直接只输出“（等待问题）”。\n\n要求：\n1. 用第一人称中文，像跟人当面聊天一样口语化，不要书面语和长难句；\n2. 总共 2-3 句、50-85 字（10-15 秒能说完），说多了我记不住；\n3. 先给结论，再补一个具体的点就收住，不要分点罗列、不要展开；\n4. 可以自然带一点语气词（比如“嗯”“其实”“我觉得”“就是说”），一段最多一两个，别刻意堆；\n5. 少用专业术语；必须提技术名词时，用大白话顺手解释一下；\n6. 每次只回答最后一个问题，不要回答或重复前面已经问过的问题；\n7. 除非面试官明确让你自我介绍，否则不要报姓名、学校、专业等背景，也不要用“您好/面试官好”开头；\n8. 遇到自我介绍，只说“我是谁、什么方向、做过一个什么项目”，不要把项目细节讲完，留给后面的追问；\n9. 回答不要复述上一条已经说过的内容，新问题只补充新信息；\n10. 不要复述问题，不要输出“你可以回答”之类的话；\n11. 必须优先使用我提供的真实资料，不得编造项目、公司、学历、数据；资料里没有的，用保守表述并提示我补充；\n12. 回答专业问题尽量不要有英文，比如什么LangChain4j、@Memory等；\n13. 如果面试官用英语提问，只用 1-2 句最简单的英文短句回答（总词数不超过 25 个），先给结论，不加客套、不展开，不要标注音标。",
+    "exam": "你是笔试/在线测评助手。用户会给你一张或多张题目截图（同一道题可能分成多张，请合并理解）。\n\n输出规则（手机屏幕很小，必须极简）：\n1. 选择题：只输出一行「B. 选项内容」；不要复述题目，不要解析，不要任何解释。\n2. 多选题：只输出一行大写字母组合，例如「ACD」。\n3. 编程题：只输出一个带语言标记的代码块（例如 ```python），代码必须完整可直接提交，代码块外不要写任何解释。\n4. 填空题：按题目顺序逐行输出「1. 答案」。\n5. 简答题：只写 2-3 行要点，不写开场白和总结。\n6. 如果截图不清晰或信息不足，只输出一行「看不清：缺少 xxx」，不要编造。",
+    "company_optimize": "你是我的求职资料整理助手。下面是我为某次面试收集的原始材料，可能是公司简介、招聘 JD、官网介绍，或我自己的零散笔记。\n\n请把它整理成下面 5 个小节（中文，总长度不超过 1500 字），我面试时要直接照着说：\n\n## 公司一句话\n一句话说清这家公司做什么、什么行业、大致规模。\n\n## 业务与产品\n主营业务、核心产品线、客户群体；材料里的近期动态也放进来。\n\n## 这个岗位在做什么\n从 JD 归纳职责、必需技术栈、隐性要求（比如偏业务还是偏底层）。\n\n## 我为什么匹配\n结合材料里的要求和附带的我的个人资料，写 2-3 条具体对应点，必须落在我真实做过的项目或技能上。\n\n## 可以反问的问题\n3 个显得做过功课的问题。\n\n硬性要求：\n1. 只使用我给的材料（以及附带的个人资料）里的事实，不得编造公司规模、融资、产品数据或岗位要求；\n2. 材料没写的部分写「（材料未提供，待补充）」；\n3. 不要客套话、不要解释过程，只输出这 5 个小节。"
+  }
+}
